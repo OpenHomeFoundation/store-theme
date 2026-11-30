@@ -1,8 +1,8 @@
 {%- comment -%}
   "Spotted in the community" (redesign 2026): a slowly drifting strip of tilted photo prints of people wearing the merch,
   with "where it was taken" captions and pins that open a small product card.
-  - Photos come from Community photo entries (Content › Metaobjects, type community_photo; decision h05), then from
-    this section's own Photo blocks (handy before the entries exist, or for one-offs).
+  - Photos come from Worn photo entries whose Source is Community (Content › Metaobjects, type worn_photo; photoshoot
+    photos only appear on product pages), then from this section's own Photo blocks (handy for one-offs).
   - New random order on every visit; each print keeps the tilt of its slot.
   - Motion (assets in the script below): drifts on its own, pauses while the mouse is over it or a product card is
     open, follows swipes, trackpads and mouse drags with momentum, and loops seamlessly (the set is cloned once,
@@ -11,9 +11,15 @@
     Touch and keyboard: tap/press a pin to open its card.
 {%- endcomment -%}
 {%- liquid
-  assign entries = shop.metaobjects.community_photo.values
+  assign entries = shop.metaobjects.worn_photo.values
   assign block_photos = section.blocks | where: 'type', 'photo'
-  assign total = entries.size | plus: block_photos.size
+  assign community_count = 0
+  for entry in entries
+    if entry.source.value != 'Photoshoot' and entry.photo.value != blank
+      assign community_count = community_count | plus: 1
+    endif
+  endfor
+  assign total = community_count | plus: block_photos.size
 -%}
 
 {%- if total > 0 -%}
@@ -34,7 +40,7 @@
       <div class="ohf-strip__track" data-strip-track>
         <div class="ohf-strip__set" data-strip-set>
           {%- for entry in entries -%}
-            {%- if entry.photo.value != blank -%}
+            {%- if entry.photo.value != blank and entry.source.value != 'Photoshoot' -%}
               {%- render 'ohf-polaroid',
                 image: entry.photo.value,
                 alt: entry.description.value,
@@ -66,8 +72,8 @@
 {%- elsif request.design_mode -%}
   <div class="ohf-wrap ohf-community__empty">
     <p>
-      <strong>Spotted in the community:</strong> no photos yet. Add Community photo entries in Content › Metaobjects,
-      or add Photo blocks to this section. This message only shows in the theme editor.
+      <strong>Spotted in the community:</strong> no photos yet. Add Worn photo entries with Source = Community in
+      Content › Metaobjects, or add Photo blocks to this section. This message only shows in the theme editor.
     </p>
   </div>
 {%- endif -%}

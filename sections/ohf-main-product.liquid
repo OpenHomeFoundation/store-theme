@@ -5,8 +5,8 @@
   Buy box: breadcrumb, category · project, name, colour swatches, size pills (none chosen until the visitor picks one,
   as in the concept; sold-out sizes struck through), quantity, price right before Add to cart, description, size guide,
   share. Add to cart is Dawn's product-form (cart pop-up, errors, Shopify cart).
-  Gallery: the product's photos, then photos of it being worn (custom.worn_photos and Community photo entries that
-  feature it), thumbnails with dots, and a full-screen viewer (zoom, drag, swipe, keyboard).
+  Gallery: the product's photos, then photos of it being worn (Worn photo entries that list it: photoshoot, then
+  community), each with its own caption (place, event, size worn) shown under the thumbnails and in the viewer, thumbnails with dots, and a full-screen viewer (zoom, drag, swipe, keyboard).
   Size guide: a pop-up showing the manufacturer's size guide image. It comes from the product's Size guide image field
   (custom.size_guide_image, set in admin), or else the size-guide image at the end of the description (which is then
   left out of the description text). No image, no Size guide link. (A coded table can replace the image later.)
@@ -58,7 +58,7 @@
     assign size_preselected = true
   endif
 
-  # Photos of the product being worn: custom.worn_photos, then Community photo entries featuring it
+  # Photos of the product being worn (Worn photo entries listing it); counted in the gallery below
   assign worn_count = 0
 -%}
 
@@ -108,48 +108,69 @@
           {%- endif -%}
         {%- endfor -%}
 
-        {%- for file in product.metafields.custom.worn_photos.value -%}
-          {%- assign worn_count = worn_count | plus: 1 -%}
-          <button
-            type="button"
-            class="ohf-pdp__thumb ohf-pdp__thumb--worn"
-            aria-label="Show photo of it being worn{% if file.alt != blank %}: {{ file.alt | escape }}{% endif %}"
-            data-worn
-            data-src="{{ file | image_url: width: 1600 }}"
-            data-full="{{ file | image_url: width: 2400 }}"
-            data-alt="{{ file.alt | escape }}"
-          >
-            {{ file | image_url: width: 200 | image_tag: width: 96, height: 96, loading: 'lazy', alt: '' }}
-          </button>
-        {%- endfor -%}
-
-        {%- for entry in shop.metaobjects.community_photo.values -%}
-          {%- assign worn_handles = entry.products.value | map: 'handle' -%}
-          {%- if worn_handles contains product.handle and entry.photo.value != blank -%}
-            {%- assign worn_count = worn_count | plus: 1 -%}
+        {%- comment -%}
+          Worn photos: Worn photo entries (Content › Metaobjects, type worn_photo) that list this product.
+          Photoshoot ones first, then community ones. Each has its own caption: "Spotted in <place> – <event>"
+          (community) and "Size worn: <size>".
+        {%- endcomment -%}
+        {%- for pass in (1..2) -%}
+          {%- for entry in shop.metaobjects.worn_photo.values -%}
+            {%- liquid
+              assign is_shoot = false
+              if entry.source.value == 'Photoshoot'
+                assign is_shoot = true
+              endif
+              if pass == 1 and is_shoot == false
+                continue
+              endif
+              if pass == 2 and is_shoot
+                continue
+              endif
+              assign worn_handles = entry.products.value | map: 'handle'
+              unless worn_handles contains product.handle and entry.photo.value != blank
+                continue
+              endunless
+              assign worn_count = worn_count | plus: 1
+              assign caption = ''
+              if is_shoot == false and entry.place.value != blank
+                assign caption = section.settings.spotted_label | append: ' ' | append: entry.place.value
+                if entry.event.value != blank
+                  assign caption = caption | append: ' – ' | append: entry.event.value
+                endif
+              endif
+              if entry.size_worn.value != blank
+                if caption != ''
+                  assign caption = caption | append: ' · '
+                endif
+                assign caption = caption | append: section.settings.size_label | append: ' ' | append: entry.size_worn.value
+              endif
+              assign label = 'Show photo of it being worn'
+              if is_shoot == false
+                assign label = 'Show community photo'
+                if entry.place.value != blank
+                  assign label = label | append: ' from ' | append: entry.place.value
+                endif
+              endif
+            -%}
             <button
               type="button"
               class="ohf-pdp__thumb ohf-pdp__thumb--worn"
-              aria-label="Show community photo{% if entry.place.value != blank %} from {{ entry.place.value | escape }}{% endif %}"
+              aria-label="{{ label | escape }}"
               data-worn
               data-src="{{ entry.photo.value | image_url: width: 1600 }}"
               data-full="{{ entry.photo.value | image_url: width: 2400 }}"
-              data-alt="{{ entry.description.value | escape }}"
-              data-caption="{{ entry.place.value | escape }}{% if entry.event.value != blank %} – {{ entry.event.value | escape }}{% endif %}"
+              data-alt="{{ entry.description.value | default: entry.photo.value.alt | escape }}"
+              data-caption="{{ caption | escape }}"
             >
               {{ entry.photo.value | image_url: width: 200 | image_tag: width: 96, height: 96, loading: 'lazy', alt: '' }}
             </button>
-          {%- endif -%}
+          {%- endfor -%}
         {%- endfor -%}
       </div>
       <div class="ohf-pdp__dots" data-thumb-dots hidden></div>
       {%- if worn_count > 0 -%}
-        <p class="ohf-pdp__worn-note">
-          {{ section.settings.worn_note | escape }}
-          {%- if product.metafields.custom.size_worn != blank %}
-            Size worn: {{ product.metafields.custom.size_worn.value | escape }}.
-          {%- endif -%}
-        </p>
+        {%- comment -%} The selected worn photo's caption (assets/ohf-product.js fills it in) {%- endcomment -%}
+        <p class="ohf-pdp__worn-note" data-worn-caption aria-live="polite" hidden></p>
       {%- endif -%}
     </div>
 
@@ -508,10 +529,24 @@
     { "type": "checkbox", "id": "show_disclosures", "label": "Show product disclosures", "default": true, "info": "Safety and regulatory notes from the product's Disclosures (shopify.disclosure metafield), under the description. Only shown when a product has some." },
     { "type": "text", "id": "disclosures_heading", "label": "Disclosures heading", "default": "Disclosures" },
     {
+      "type": "header",
+      "content": "Worn photos"
+    },
+    {
+      "type": "paragraph",
+      "content": "Photos of people wearing the product come from Worn photo entries (Content › Metaobjects) that list it. Each photo's caption is built from its place, event and size worn."
+    },
+    {
       "type": "text",
-      "id": "worn_note",
-      "label": "Note under worn photos",
-      "default": "The last photos: spotted in open homes."
+      "id": "spotted_label",
+      "label": "Before the place (community photos)",
+      "default": "Spotted in"
+    },
+    {
+      "type": "text",
+      "id": "size_label",
+      "label": "Before the size worn",
+      "default": "Size worn:"
     }
   ]
 }

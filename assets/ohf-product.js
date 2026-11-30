@@ -192,6 +192,12 @@ if (!customElements.get('ohf-product')) {
         this.mainImg.src = t.dataset.src;
         this.mainImg.alt = t.dataset.alt || '';
         this.mainImg.classList.toggle('is-worn', t.hasAttribute('data-worn'));
+        // The selected worn photo's own caption (place, event, size worn)
+        const cap = this.querySelector('[data-worn-caption]');
+        if (cap) {
+          cap.textContent = t.dataset.caption || '';
+          cap.hidden = !cap.textContent;
+        }
         t.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: this.reduce.matches ? 'auto' : 'smooth' });
       }
 
