@@ -167,7 +167,7 @@
         "type": "textarea",
         "id": "ohf_card_categories",
         "label": "Category names",
-        "default": "T-Shirt: T-Shirts & Polos: t-shirts-polos\nPolo Shirt: T-Shirts & Polos: t-shirts-polos\nHoodie: Sweatshirts: hoodies\nCap: Hats: hats\nBeanie: Hats: hats\nSticker Pack: Stickers & paper: stickers\nCalendar: Stickers & paper: stickers\nTote Bag: Accessories: accessories\nSocks: Accessories: accessories",
+        "default": "T-Shirt: T-Shirts & Polos: t-shirts-polos\nPolo Shirt: T-Shirts & Polos: t-shirts-polos\nHoodie: Sweatshirts: hoodies\nCap: Hats: hats\nBeanie: Hats: hats\nSticker Pack: Stickers & paper: stickers-paper\nCalendar: Stickers & paper: stickers-paper\nTote Bag: Accessories: accessories\nSocks: Accessories: accessories",
         "info": "One per line: product type, a colon, the category name shown on cards, then optionally another colon and the category's collection handle (used by the product page breadcrumb). Types not listed show as they are."
       },
       {
