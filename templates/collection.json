@@ -29,110 +29,110 @@
           "type": "pill",
           "settings": {
             "label": "New collection",
+            "collection": "new-collection",
             "tag": "",
             "break_before": false,
             "intro_heading": "",
-            "intro_text": "",
-            "collection": "new-collection"
+            "intro_text": ""
           }
         },
         "pill_2": {
           "type": "pill",
           "settings": {
             "label": "T-Shirts & Polos",
+            "collection": "t-shirts-polos",
             "tag": "",
             "break_before": false,
             "intro_heading": "",
-            "intro_text": "",
-            "collection": "t-shirts-polos"
+            "intro_text": ""
           }
         },
         "pill_3": {
           "type": "pill",
           "settings": {
             "label": "Sweatshirts",
+            "collection": "hoodies",
             "tag": "",
             "break_before": false,
             "intro_heading": "",
-            "intro_text": "",
-            "collection": "hoodies"
+            "intro_text": ""
           }
         },
         "pill_4": {
           "type": "pill",
           "settings": {
             "label": "Hats",
+            "collection": "hats",
             "tag": "",
             "break_before": false,
             "intro_heading": "",
-            "intro_text": "",
-            "collection": "hats"
+            "intro_text": ""
           }
         },
         "pill_5": {
           "type": "pill",
           "settings": {
             "label": "Stickers & paper",
+            "collection": "stickers-paper",
             "tag": "",
             "break_before": false,
             "intro_heading": "",
-            "intro_text": "",
-            "collection": "stickers"
+            "intro_text": ""
           }
         },
         "pill_6": {
           "type": "pill",
           "settings": {
             "label": "Accessories",
+            "collection": "accessories",
             "tag": "",
             "break_before": false,
             "intro_heading": "",
-            "intro_text": "",
-            "collection": "accessories"
+            "intro_text": ""
           }
         },
         "pill_7": {
           "type": "pill",
           "settings": {
             "label": "Open Home Foundation",
+            "collection": "open-home-foundation",
             "tag": "Open Home Foundation",
             "break_before": true,
             "intro_heading": "",
-            "intro_text": "",
-            "collection": "open-home-foundation"
+            "intro_text": ""
           }
         },
         "pill_8": {
           "type": "pill",
           "settings": {
             "label": "Home Assistant",
+            "collection": "home-assistant",
             "tag": "Home Assistant",
             "break_before": false,
             "intro_heading": "Up your smart home swagger",
-            "intro_text": "Pick up gear from the platform trusted by over 2.7 million households, and help fund the project that keeps your data at home and your devices running when the internet doesn’t.",
-            "collection": "home-assistant"
+            "intro_text": "Pick up gear from the platform trusted by over 2.7 million households, and help fund the project that keeps your data at home and your devices running when the internet doesn’t."
           }
         },
         "pill_9": {
           "type": "pill",
           "settings": {
             "label": "ESPHome",
+            "collection": "esphome",
             "tag": "ESPHome",
             "break_before": false,
             "intro_heading": "Tees for the tinkerer",
-            "intro_text": "Gear for the people who’d rather build it than buy it. Support the project that turns inexpensive components into sensors, switches, and displays, and frees devices from laggy apps and never-ending subscriptions.",
-            "collection": "esphome"
+            "intro_text": "Gear for the people who’d rather build it than buy it. Support the project that turns inexpensive components into sensors, switches, and displays, and frees devices from laggy apps and never-ending subscriptions."
           }
         },
         "pill_10": {
           "type": "pill",
           "settings": {
             "label": "Music Assistant",
+            "collection": "music-assistant",
             "tag": "Music Assistant",
             "break_before": false,
             "intro_heading": "Hoodies for the home DJ",
-            "intro_text": "Show some love for the project that mixes your streaming services, local files, and podcasts into one private platform for any speaker you own.",
-            "collection": "music-assistant"
+            "intro_text": "Show some love for the project that mixes your streaming services, local files, and podcasts into one private platform for any speaker you own."
           }
         }
       },
@@ -149,14 +149,14 @@
         "pill_10"
       ],
       "settings": {
+        "all_kicker": "Shop all",
         "heading": "Hoodies, tees, and stickers with opinions.",
         "text": "Fiercely private, local by default, and open by design. Wear our principles loud and proud.",
         "show_all": true,
         "all_label": "All",
         "pills_label": "Filter products",
         "per_page": 9,
-        "empty_text": "Nothing here yet. Have a look at everything else.",
-        "all_kicker": "Shop all"
+        "empty_text": "Nothing here yet. Have a look at everything else."
       }
     }
   },
