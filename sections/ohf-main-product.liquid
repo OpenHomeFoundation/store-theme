@@ -7,8 +7,9 @@
   share. Add to cart is Dawn's product-form (cart pop-up, errors, Shopify cart).
   Gallery: the product's photos, then photos of it being worn (custom.worn_photos and Community photo entries that
   feature it), thumbnails with dots, and a full-screen viewer (zoom, drag, swipe, keyboard).
-  Size guide dialog: the Size guide metaobject (custom.size_guide) when set; otherwise the size-guide image at the end
-  of the description, which is then left out of the description text.
+  Size guide: a pop-up showing the manufacturer's size guide image. It comes from the product's Size guide image field
+  (custom.size_guide_image, set in admin), or else the size-guide image at the end of the description (which is then
+  left out of the description text). No image, no Size guide link. (A coded table can replace the image later.)
   Keeps the product JSON-LD from the old template (PR #10). Behaviour: assets/ohf-product.js.
 {%- endcomment -%}
 {{ 'ohf-product.css' | asset_url | stylesheet_tag }}
@@ -30,9 +31,13 @@
       assign guide_img = after[1] | split: '"' | first
     endif
   endif
-  assign guide = product.metafields.custom.size_guide.value
+  assign guide_file = product.metafields.custom.size_guide_image.value
+  assign guide_alt = 'Size guide for ' | append: product.title
+  if guide_file != blank and guide_file.alt != blank
+    assign guide_alt = guide_file.alt
+  endif
   assign has_guide = false
-  if guide != blank or guide_img != blank
+  if guide_file != blank or guide_img != blank
     assign has_guide = true
   endif
 
@@ -429,42 +434,25 @@
     <dialog class="ohf-pdp__guide" data-guide aria-labelledby="SizeGuideTitle-{{ section.id }}">
       <div class="ohf-pdp__guide-head">
         <h2 id="SizeGuideTitle-{{ section.id }}">
-          {%- if guide != blank -%}{{ guide.name.value | escape }}{%- else -%}{{ section.settings.guide_label | escape }}{%- endif -%}
+          {{- section.settings.guide_label | escape -}}
         </h2>
         <button type="button" class="ohf-pdp__close" data-guide-close aria-label="{{ 'accessibility.close' | t }}">
           {%- render 'ohf-icon', icon: 'close', size: 20 -%}
         </button>
       </div>
-      {%- if guide != blank -%}
-        <div class="ohf-pdp__guide-body">
-          {%- if guide.drawing.value != blank -%}
-            {{ guide.drawing.value | image_url: width: 480 | image_tag: class: 'ohf-pdp__diagram', loading: 'lazy', alt: '' }}
-          {%- endif -%}
-          <div class="ohf-pdp__table-wrap">
-            <table class="ohf-pdp__table">
-              <thead>
-                <tr><th scope="col" rowspan="2">Size</th><th scope="colgroup" colspan="2">Width (A)</th><th scope="colgroup" colspan="2">Length (B)</th></tr>
-                <tr><th scope="col">cm</th><th scope="col">inch</th><th scope="col">cm</th><th scope="col">inch</th></tr>
-              </thead>
-              <tbody>
-                {%- for row in guide.measurements.value -%}
-                  <tr>
-                    <th scope="row">{{ row.size }}</th>
-                    <td>{{ row.width }}</td><td>{{ row.width | divided_by: 2.54 | round: 1 }}</td>
-                    <td>{{ row.length }}</td><td>{{ row.length | divided_by: 2.54 | round: 1 }}</td>
-                  </tr>
-                {%- endfor -%}
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <dl class="ohf-pdp__facts">
-          {%- if guide.fibre.value != blank -%}<div><dt>Fibre composition</dt><dd>{{ guide.fibre.value | escape }}</dd></div>{%- endif -%}
-          {%- if guide.origin.value != blank -%}<div><dt>Country of origin</dt><dd>{{ guide.origin.value | escape }}</dd></div>{%- endif -%}
-          {%- if guide.hs_code.value != blank -%}<div><dt>HS code</dt><dd>{{ guide.hs_code.value | escape }}</dd></div>{%- endif -%}
-        </dl>
+      {%- if guide_file != blank -%}
+        {{
+          guide_file
+          | image_url: width: 1600
+          | image_tag:
+            widths: '600, 900, 1200, 1600',
+            sizes: '(min-width: 900px) 812px, calc(100vw - 72px)',
+            loading: 'lazy',
+            class: 'ohf-pdp__guide-img',
+            alt: guide_alt
+        }}
       {%- else -%}
-        <img class="ohf-pdp__guide-img" src="{{ guide_img }}" alt="Size guide for {{ product.title | escape }}" loading="lazy" width="1000" height="1000">
+        <img class="ohf-pdp__guide-img" src="{{ guide_img }}" alt="{{ guide_alt | escape }}" loading="lazy" width="1000" height="1000">
       {%- endif -%}
     </dialog>
   {%- endif -%}

@@ -605,67 +605,13 @@
   color: var(--ohf-dark-blue);
 }
 
-.ohf-pdp__guide-body {
-  display: grid;
-  grid-template-columns: 240px 1fr;
-  gap: var(--s32);
-  align-items: center;
-}
-
-.ohf-pdp__diagram,
+/* The manufacturer's size guide image, on white so charts with a white background sit cleanly in either mode */
 .ohf-pdp__guide-img {
   display: block;
   width: 100%;
   height: auto;
   border-radius: var(--r-xs);
   background: #fff;
-}
-
-.ohf-pdp__table-wrap {
-  overflow-x: auto;
-}
-
-.ohf-pdp__table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 1.4rem;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
-.ohf-pdp__table th,
-.ohf-pdp__table td {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--line);
-}
-
-.ohf-pdp__table th {
-  font-family: var(--font-heading-family);
-  font-weight: 600;
-  color: var(--heading);
-}
-
-.ohf-pdp__facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s8) var(--s32);
-  margin: var(--s24) 0 0;
-  font-size: 1.4rem;
-}
-
-.ohf-pdp__facts div {
-  display: flex;
-  gap: var(--s8);
-}
-
-.ohf-pdp__facts dt {
-  font-family: var(--font-heading-family);
-  font-weight: 600;
-  color: var(--heading);
-}
-
-.ohf-pdp__facts dd {
-  margin: 0;
 }
 
 /* ---- Photo viewer ---- */
@@ -846,15 +792,6 @@
 
   .ohf-pdp__guide {
     padding: var(--s20);
-  }
-
-  .ohf-pdp__guide-body {
-    grid-template-columns: 1fr;
-  }
-
-  .ohf-pdp__diagram {
-    max-width: 220px;
-    margin-inline: auto;
   }
 
   .ohf-lb__img {
