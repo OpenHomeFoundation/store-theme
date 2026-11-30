@@ -6,7 +6,7 @@
   Each Project block:
   - Link: the project's collection when one is chosen; otherwise all products filtered by the project's tag
     (/collections/all/home-assistant), which works without a dedicated collection (decision: projects from tags).
-  - Preview photo (decided 26 Nov): with "Random community photos" on, each fresh hover shows a random Community photo
+  - Preview photo (decided 26 Nov): with "Random worn photos" on, each fresh hover shows a random Worn photo
     entry featuring one of that project's products (people wearing the merch, as in the concept). Otherwise, or when
     there are none yet: the block's own photo, else the collection's image, else the first product with that tag.
 {%- endcomment -%}
@@ -47,11 +47,11 @@
             endfor
           endif
 
-          # Community photos showing this project's merch: "url|url|…"
+          # Worn photos (community or photoshoot) showing this project's merch: "url|url|…"
           assign worn = ''
           assign worn_first = blank
           if block.settings.random_community
-            for entry in shop.metaobjects.community_photo.values
+            for entry in shop.metaobjects.worn_photo.values
               for wp in entry.products.value
                 if wp.tags contains name
                   assign worn_url = entry.photo.value | image_url: width: 400
@@ -339,7 +339,7 @@
           this.querySelectorAll('.ohf-ppreview__card').forEach((c) => c.classList.toggle('is-on', c.dataset.for === id));
         }
 
-        // A fresh hover on a project with community photos shows a random one (never the same twice in a row)
+        // A fresh hover on a project with worn photos shows a random one (never the same twice in a row)
         pickPhoto(id) {
           const card = this.querySelector(`.ohf-ppreview__card[data-for="${id}"]`);
           const photos = (card?.dataset.photos || '').split('|').filter(Boolean);
@@ -432,8 +432,8 @@
           "type": "checkbox",
           "id": "random_community",
           "default": true,
-          "label": "Random community photos",
-          "info": "When Community photo entries feature this project's products, each hover shows a random one of them instead of the hover photo."
+          "label": "Random worn photos",
+          "info": "When Worn photo entries (community or photoshoot) feature this project's products, each hover shows a random one of them instead of the hover photo."
         }
       ]
     }

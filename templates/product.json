@@ -111,7 +111,8 @@
         "choose_msg": "Choose a size first.",
         "guide_label": "Size guide",
         "share_label": "Share",
-        "worn_note": "The last photos: spotted in open homes."
+        "spotted_label": "Spotted in",
+        "size_label": "Size worn:"
       }
     }
   },
