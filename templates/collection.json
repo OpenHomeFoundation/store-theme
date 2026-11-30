@@ -33,7 +33,7 @@
             "break_before": false,
             "intro_heading": "",
             "intro_text": "",
-            "collection": "frontpage"
+            "collection": "new-collection"
           }
         },
         "pill_2": {
@@ -44,7 +44,7 @@
             "break_before": false,
             "intro_heading": "",
             "intro_text": "",
-            "collection": "t-shirts"
+            "collection": "t-shirts-polos"
           }
         },
         "pill_3": {
@@ -98,7 +98,8 @@
             "tag": "Open Home Foundation",
             "break_before": true,
             "intro_heading": "",
-            "intro_text": ""
+            "intro_text": "",
+            "collection": "open-home-foundation"
           }
         },
         "pill_8": {
@@ -108,7 +109,8 @@
             "tag": "Home Assistant",
             "break_before": false,
             "intro_heading": "Up your smart home swagger",
-            "intro_text": "Pick up gear from the platform trusted by over 2.7 million households, and help fund the project that keeps your data at home and your devices running when the internet doesn’t."
+            "intro_text": "Pick up gear from the platform trusted by over 2.7 million households, and help fund the project that keeps your data at home and your devices running when the internet doesn’t.",
+            "collection": "home-assistant"
           }
         },
         "pill_9": {
@@ -118,7 +120,8 @@
             "tag": "ESPHome",
             "break_before": false,
             "intro_heading": "Tees for the tinkerer",
-            "intro_text": "Gear for the people who’d rather build it than buy it. Support the project that turns inexpensive components into sensors, switches, and displays, and frees devices from laggy apps and never-ending subscriptions."
+            "intro_text": "Gear for the people who’d rather build it than buy it. Support the project that turns inexpensive components into sensors, switches, and displays, and frees devices from laggy apps and never-ending subscriptions.",
+            "collection": "esphome"
           }
         },
         "pill_10": {
@@ -128,7 +131,8 @@
             "tag": "Music Assistant",
             "break_before": false,
             "intro_heading": "Hoodies for the home DJ",
-            "intro_text": "Show some love for the project that mixes your streaming services, local files, and podcasts into one private platform for any speaker you own."
+            "intro_text": "Show some love for the project that mixes your streaming services, local files, and podcasts into one private platform for any speaker you own.",
+            "collection": "music-assistant"
           }
         }
       },

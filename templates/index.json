@@ -42,7 +42,7 @@
     "ohf_new_collection": {
       "type": "ohf-product-rail",
       "settings": {
-        "collection": "frontpage",
+        "collection": "new-collection",
         "products_to_show": 7,
         "kicker": "New collection",
         "heading": "New collection name",
@@ -58,7 +58,7 @@
     "ohf_best_sellers": {
       "type": "ohf-product-rail",
       "settings": {
-        "collection": "all",
+        "collection": "best-sellers",
         "products_to_show": 8,
         "kicker": "The classics",
         "heading": "Wear the mission",
@@ -77,7 +77,8 @@
           "settings": {
             "name": "Home Assistant",
             "mark": "ha",
-            "line": "For people whose lights answer to them."
+            "line": "For people whose lights answer to them.",
+            "collection": "home-assistant"
           }
         },
         "project_2": {
@@ -85,7 +86,8 @@
           "settings": {
             "name": "ESPHome",
             "mark": "esphome",
-            "line": "For people who flash first and ask later."
+            "line": "For people who flash first and ask later.",
+            "collection": "esphome"
           }
         },
         "project_3": {
@@ -93,7 +95,8 @@
           "settings": {
             "name": "Music Assistant",
             "mark": "ma",
-            "line": "For people with too many speakers and no regrets."
+            "line": "For people with too many speakers and no regrets.",
+            "collection": "music-assistant"
           }
         },
         "project_4": {
@@ -101,7 +104,8 @@
           "settings": {
             "name": "Open Home Foundation",
             "mark": "ohf",
-            "line": "For people who fight for the Open Home."
+            "line": "For people who fight for the Open Home.",
+            "collection": "open-home-foundation"
           }
         }
       },
