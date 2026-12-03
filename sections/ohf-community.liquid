@@ -3,7 +3,9 @@
   with "where it was taken" captions and pins that open a small product card.
   - Photos: the entries picked in the section's Photos setting, in that order (any source); when none are picked,
     every active Worn photo entry whose Source is Community (Content › Metaobjects, type worn_photo). Then this
-    section's own Photo blocks (handy for one-offs). Paginated by 250: an unpaginated loop stops at 50 entries.
+    section's own Photo blocks (handy for one-offs). Paginated by 250 so the loop can find Community photos among
+    all entries (an unpaginated loop stops at 50); the strip itself shows at most "Maximum photos" (default 20),
+    because every print is loaded and the set is cloned once for the loop.
   - New random order on every visit; each print keeps the tilt of its slot.
   - Motion (assets in the script below): drifts on its own, pauses while the mouse is over it or a product card is
     open, follows swipes, trackpads and mouse drags with momentum, and loops seamlessly (the set is cloned once,
@@ -30,7 +32,9 @@
     endif
     assign community_count = community_count | plus: 1
   endfor
-  assign total = community_count | plus: block_photos.size
+  assign max_photos = section.settings.max_photos | default: 20
+  assign total = community_count | plus: block_photos.size | at_most: max_photos
+  assign shown = 0
 -%}
 
 {%- if total > 0 -%}
@@ -52,6 +56,9 @@
         <div class="ohf-strip__set" data-strip-set>
           {%- for entry in entries -%}
             {%- liquid
+              if shown >= max_photos
+                break
+              endif
               assign show = true
               if entry.photo.value == blank
                 assign show = false
@@ -60,6 +67,7 @@
               endif
             -%}
             {%- if show -%}
+              {%- assign shown = shown | plus: 1 -%}
               {%- comment -%} The full product list as stored (raw IDs), including products not sold in this market {%- endcomment -%}
               {%- capture products_raw -%}{{ entry.products }}{%- endcapture -%}
               {%- render 'ohf-polaroid',
@@ -75,7 +83,9 @@
             {%- endif -%}
           {%- endfor -%}
           {%- for block in block_photos -%}
+            {%- if shown >= max_photos -%}{%- break -%}{%- endif -%}
             {%- if block.settings.image != blank -%}
+              {%- assign shown = shown | plus: 1 -%}
               {%- render 'ohf-polaroid',
                 image: block.settings.image,
                 alt: block.settings.alt,
@@ -657,7 +667,17 @@
       "label": "Photos",
       "metaobject_type": "worn_photo",
       "limit": 50,
-      "info": "Pick the Worn photo entries to show, in order. Leave empty to show every active Community photo."
+      "info": "Pick the Worn photo entries to show, in order. Leave empty to show active Community photos."
+    },
+    {
+      "type": "range",
+      "id": "max_photos",
+      "label": "Maximum photos",
+      "min": 6,
+      "max": 50,
+      "step": 1,
+      "default": 20,
+      "info": "Every photo in the strip is loaded with the page, so keep this modest."
     },
     {
       "type": "paragraph",
