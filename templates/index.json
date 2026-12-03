@@ -42,16 +42,15 @@
     "ohf_new_collection": {
       "type": "ohf-product-rail",
       "settings": {
-        "collection": "new-collection",
-        "products_to_show": 7,
-        "kicker": "New collection",
-        "heading": "New collection name",
-        "layout": "art",
-        "art_alt": "Collage of the new collection: a newspaper headline reading “Local resistance grows”, hoodies, a T-shirt and the 2027 calendar, with cut-out letters spelling New collection out now",
+        "collection": "best-sellers",
+        "products_to_show": 8,
+        "kicker": "Best sellers",
+        "heading": "Community favourites",
+        "layout": "full",
         "background": "#E5DAC8",
         "show_view_all": true,
         "view_all_text": "View all",
-        "view_all_sub": "[count] new products",
+        "view_all_sub": "[count] products",
         "view_all_color": "#E5846A"
       }
     },
