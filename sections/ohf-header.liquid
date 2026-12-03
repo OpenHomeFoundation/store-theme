@@ -8,6 +8,7 @@
   - Built on Shopify and Dawn pieces: the cart link keeps Dawn's #cart-icon-bubble,
     search is Dawn's predictive search modal, and the region list submits Shopify's localization form.
   - No account link (redesign decision g03).
+  - Links to empty collections are skipped (e.g. New collection between drops), so they return on their own.
   Behaviour lives in assets/ohf-header.js, styles in assets/ohf-header.css.
 {%- endcomment -%}
 
@@ -193,6 +194,7 @@
                 {%- if child.links != blank -%}
                   <ul role="list">
                     {%- for grandchild in child.links -%}
+                      {%- if grandchild.type == 'collection_link' and grandchild.object.products_count == 0 -%}{%- continue -%}{%- endif -%}
                       <li>
                         <a href="{{ grandchild.url }}" data-ohf-photo-key="{{ grandchild.title | handleize }}">
                           {{- grandchild.title | escape -}}
@@ -214,6 +216,7 @@
           {%- else -%}
             <ul role="list">
               {%- for child in link.links -%}
+                {%- if child.type == 'collection_link' and child.object.products_count == 0 -%}{%- continue -%}{%- endif -%}
                 <li>
                   <a href="{{ child.url }}" data-ohf-photo-key="{{ child.title | handleize }}">
                     {{- child.title | escape -}}
@@ -256,6 +259,7 @@
                 <p class="ohf-mobile__head">{{ child.title | escape }}</p>
                 <ul role="list">
                   {%- for grandchild in child.links -%}
+                    {%- if grandchild.type == 'collection_link' and grandchild.object.products_count == 0 -%}{%- continue -%}{%- endif -%}
                     <li>
                       <a href="{{ grandchild.url }}">
                         {{- grandchild.title | escape -}}

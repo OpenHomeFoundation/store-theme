@@ -16,10 +16,6 @@
     assign layout = 'full'
   endif
   assign limit = section.settings.products_to_show
-  assign shown = c.products | size
-  if shown > limit
-    assign shown = limit
-  endif
   assign count_text = section.settings.view_all_sub | replace: '[count]', c.products_count
   assign bg = section.settings.background
   assign texture = section.settings.texture
@@ -45,7 +41,11 @@
     {%- capture rail -%}
       <ohf-rail class="ohf-rail">
         <div class="ohf-rail__track" data-rail-track role="list">
-          {%- for product in c.products limit: limit -%}
+          {%- assign shown = 0 -%}
+          {%- for product in c.products -%}
+            {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+            {%- if section.settings.hide_sold_out and product.available == false -%}{%- continue -%}{%- endif -%}
+            {%- assign shown = shown | plus: 1 -%}
             <div class="ohf-rail__slide" data-rail-slide role="listitem">
               {%- render 'card-product',
                 card_product: product,
@@ -456,6 +456,13 @@
     {
       "type": "header",
       "content": "View all card"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_sold_out",
+      "default": true,
+      "label": "Skip sold-out products",
+      "info": "Fills the rail with the next products that are in stock."
     },
     {
       "type": "checkbox",
