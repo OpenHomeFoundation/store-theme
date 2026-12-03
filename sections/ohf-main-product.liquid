@@ -113,6 +113,8 @@
           Photoshoot ones first, then community ones. Each has its own caption: "Spotted in <place> – <event>"
           (community) and "Size worn: <size>".
         {%- endcomment -%}
+        {%- comment -%} Paginated by 250: an unpaginated loop over metaobject values stops at 50 entries. {%- endcomment -%}
+        {%- paginate shop.metaobjects.worn_photo.values by 250 -%}
         {%- for pass in (1..2) -%}
           {%- for entry in shop.metaobjects.worn_photo.values -%}
             {%- liquid
@@ -166,6 +168,7 @@
             </button>
           {%- endfor -%}
         {%- endfor -%}
+        {%- endpaginate -%}
       </div>
       <div class="ohf-pdp__dots" data-thumb-dots hidden></div>
       {%- if worn_count > 0 -%}

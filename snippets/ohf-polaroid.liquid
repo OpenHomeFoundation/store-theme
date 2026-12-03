@@ -13,11 +13,15 @@
   - products: {Array} products worn (up to 3 shown)
   - pins: {String} optional pin positions, "x,y" percentages per product separated by "|" (e.g. "25,57|50,53");
     missing positions are spread across the photo
+  - products_raw: {String} optional, the product list as stored (JSON array of product GIDs). Each market only sees
+    the products it sells, so without this a pin would shift onto the wrong product when an earlier one is hidden;
+    with it, each product takes the pin at its position in the stored list.
   - key: {String} unique id for this print
 {%- endcomment -%}
 {%- liquid
   assign ratio = image.aspect_ratio | default: 1.333
   assign pin_list = pins | split: '|'
+  assign raw_ids = products_raw | remove: '[' | remove: ']' | remove: '"' | remove: 'gid://shopify/Product/' | split: ','
   assign product_count = products | size
 -%}
 <figure class="ohf-print" style="--ar: {{ ratio }};" data-print>
@@ -46,7 +50,16 @@
   {%- for product in products limit: 3 -%}
     {%- liquid
       assign i = forloop.index0
-      assign pos = pin_list[i] | split: ','
+      assign pin_i = i
+      assign product_id = product.id | append: ''
+      for raw_id in raw_ids
+        assign raw_id = raw_id | strip
+        if raw_id == product_id
+          assign pin_i = forloop.index0
+          break
+        endif
+      endfor
+      assign pos = pin_list[pin_i] | split: ','
       if pos.size == 2
         assign sx = pos[0] | strip
         assign sy = pos[1] | strip

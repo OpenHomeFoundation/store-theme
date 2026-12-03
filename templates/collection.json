@@ -32,8 +32,8 @@
             "collection": "new-collection",
             "tag": "",
             "break_before": false,
-            "intro_heading": "",
-            "intro_text": ""
+            "intro_heading": "Fresh drops, same principles",
+            "intro_text": "Our newest designs, made with the community. Wear what you believe in, and help fund the open source projects that keep your home yours."
           }
         },
         "pill_2": {
@@ -43,8 +43,8 @@
             "collection": "t-shirts-polos",
             "tag": "",
             "break_before": false,
-            "intro_heading": "",
-            "intro_text": ""
+            "intro_heading": "Tees with opinions",
+            "intro_text": "Everyday tees and polos that say what you stand for: local control, privacy, and choice. Every one helps fund the work behind them."
           }
         },
         "pill_3": {
@@ -54,8 +54,8 @@
             "collection": "hoodies",
             "tag": "",
             "break_before": false,
-            "intro_heading": "",
-            "intro_text": ""
+            "intro_heading": "Hoodies for cold server rooms",
+            "intro_text": "Cosy layers for long evenings of automating everything. Warm on the outside, open source on the inside."
           }
         },
         "pill_4": {
@@ -65,8 +65,8 @@
             "collection": "hats",
             "tag": "",
             "break_before": false,
-            "intro_heading": "",
-            "intro_text": ""
+            "intro_heading": "Hats off to local control",
+            "intro_text": "Trucker caps and beanies for meetups, tinkering sessions, and everything in between. Wear the logo, back the mission."
           }
         },
         "pill_5": {
@@ -76,8 +76,8 @@
             "collection": "stickers-paper",
             "tag": "",
             "break_before": false,
-            "intro_heading": "",
-            "intro_text": ""
+            "intro_heading": "Stick it to the cloud",
+            "intro_text": "Sticker packs to cover your laptop in principles, and a calendar that doesn’t need the cloud to tell you what day it is."
           }
         },
         "pill_6": {
@@ -87,8 +87,8 @@
             "collection": "accessories",
             "tag": "",
             "break_before": false,
-            "intro_heading": "",
-            "intro_text": ""
+            "intro_heading": "The finishing touches",
+            "intro_text": "Tote bags and socks for carrying your shopping and your values. Small things that help fund a smart home that respects you."
           }
         },
         "pill_7": {
@@ -98,8 +98,8 @@
             "collection": "open-home-foundation",
             "tag": "Open Home Foundation",
             "break_before": true,
-            "intro_heading": "",
-            "intro_text": ""
+            "intro_heading": "Wear the foundation",
+            "intro_text": "Merch from the non-profit behind Home Assistant, ESPHome, Music Assistant, and more. Every purchase supports privacy, choice, and sustainability in the smart home."
           }
         },
         "pill_8": {
@@ -110,6 +110,7 @@
             "tag": "Home Assistant",
             "break_before": false,
             "intro_heading": "Up your smart home swagger",
+            "intro_image": "shopify://shop_images/worn-ohf00236.jpg",
             "intro_text": "Pick up gear from the platform trusted by over 2.7 million households, and help fund the project that keeps your data at home and your devices running when the internet doesn’t."
           }
         },
