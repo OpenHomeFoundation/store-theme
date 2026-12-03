@@ -114,7 +114,7 @@
           {%- endif -%}
           {%- for pill in pills -%}
             {%- liquid
-              if pill.settings.collection != blank
+              if pill.settings.collection != blank and pill.settings.collection.products_count > 0
                 assign pill_url = pill.settings.collection.url
               elsif pill.settings.tag != blank
                 assign pill_handle = pill.settings.tag | handleize
@@ -124,8 +124,8 @@
               endif
             -%}
             {%- comment -%}
-              A pill whose collection isn't available on the Online Store (unpublished or deleted) and has no tag
-              would lead nowhere useful, so it's left out; the theme editor still shows it, dimmed.
+              A pill whose collection isn't available on the Online Store (unpublished or deleted) or is empty
+              (e.g. New collection between drops), and has no tag, would lead nowhere useful, so it's left out; the theme editor still shows it, dimmed.
             {%- endcomment -%}
             {%- if pill_url == blank and request.design_mode == false -%}
               {%- continue -%}
