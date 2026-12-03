@@ -13,19 +13,8 @@
   "sections": {
     "announcement": {
       "type": "ohf-announcement",
-      "blocks": {
-        "msg1": {
-          "type": "announcement",
-          "settings": {
-            "text": "Shipping to Europe and the United States",
-            "link_label": "",
-            "link": ""
-          }
-        }
-      },
-      "block_order": [
-        "msg1"
-      ],
+      "blocks": {},
+      "block_order": [],
       "settings": {
         "background": "#E5846A",
         "text": "#09202E",
@@ -41,7 +30,99 @@
         "show_search": true,
         "enable_country_selector": true,
         "show_lights": true
-      }
+      },
+      "blocks": {
+        "photo_ohf00220": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-ohf00220.jpg",
+            "match": ""
+          }
+        },
+        "photo_dscf2678": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-dscf2678.jpg",
+            "match": ""
+          }
+        },
+        "photo_ohf00132": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-ohf00132.jpg",
+            "match": ""
+          }
+        },
+        "photo_dscf2702": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-dscf2702.jpg",
+            "match": ""
+          }
+        },
+        "photo_ohf00211": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-ohf00211.jpg",
+            "match": ""
+          }
+        },
+        "photo_ohf00058": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-ohf00058.jpg",
+            "match": ""
+          }
+        },
+        "photo_ohf00049": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-ohf00049.jpg",
+            "match": ""
+          }
+        },
+        "photo_ohf00048": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-ohf00048.jpg",
+            "match": ""
+          }
+        },
+        "photo_dscf2680": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-dscf2680.jpg",
+            "match": ""
+          }
+        },
+        "photo_ohf00002": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-ohf00002.jpg",
+            "match": ""
+          }
+        },
+        "photo_ohf00074": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-ohf00074.jpg",
+            "match": ""
+          }
+        }
+      },
+      "block_order": [
+        "photo_ohf00220",
+        "photo_dscf2678",
+        "photo_ohf00132",
+        "photo_dscf2702",
+        "photo_ohf00211",
+        "photo_ohf00058",
+        "photo_ohf00049",
+        "photo_ohf00048",
+        "photo_dscf2680",
+        "photo_ohf00002",
+        "photo_ohf00074"
+      ]
     }
   },
   "order": [
