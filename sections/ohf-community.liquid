@@ -51,7 +51,7 @@
       {%- endif -%}
     </div>
 
-    <ohf-strip class="ohf-strip" role="region" aria-label="{{ section.settings.heading | escape }}">
+    <ohf-strip class="ohf-strip" role="region" aria-label="{{ section.settings.heading | escape }}: photos">
       <div class="ohf-strip__track" data-strip-track>
         <div class="ohf-strip__set" data-strip-set>
           {%- for entry in entries -%}
@@ -129,6 +129,8 @@
   }
   .ohf-community__head .ohf-kicker {
     margin: 0 0 var(--s8);
+    /* Readable on the beige background (at least 4.5:1), as in the product rails */
+    color: color-mix(in srgb, var(--body) 55%, var(--heading));
   }
   .ohf-community__text {
     margin: 0;
