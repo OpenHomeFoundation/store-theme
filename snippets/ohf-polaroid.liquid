@@ -16,6 +16,11 @@
   - products_raw: {String} optional, the product list as stored (JSON array of product GIDs). Each market only sees
     the products it sells, so without this a pin would shift onto the wrong product when an earlier one is hidden;
     with it, each product takes the pin at its position in the stored list.
+  - spots: {Array} optional, the entry's Spots field (JSON). When set it replaces pins/products_raw. Each spot is
+    {"x": 42, "y": 61, "products": ["<product id>", ...], "colour": "Blue"}: the products are the same item in
+    different markets (EU and US), and the spot shows whichever one the visitor's market sells. "colour" is
+    optional: the card then shows that colour's image and links to that variant. It matches as part of the
+    option name, so "Blue" also finds the US "Light Blue".
   - key: {String} unique id for this print
 {%- endcomment -%}
 {%- liquid
@@ -47,6 +52,72 @@
     </figcaption>
   {%- endif -%}
 
+  {%- if spots != blank -%}
+    {%- assign i = 0 -%}
+    {%- for spot in spots -%}
+      {%- if i >= 3 -%}{%- break -%}{%- endif -%}
+      {%- liquid
+        assign product = nil
+        for p in products
+          assign p_id = p.id | append: ''
+          if spot.products contains p_id
+            assign product = p
+            break
+          endif
+        endfor
+        assign spot_url = product.url
+        assign spot_media = product.featured_media
+        if spot.colour != blank
+          assign colour = spot.colour | downcase
+          assign found = false
+          for v in product.variants
+            for opt in v.options
+              assign opt_lc = opt | downcase
+              if opt_lc == colour or opt_lc contains colour
+                assign found = true
+                break
+              endif
+            endfor
+            if found
+              assign spot_url = v.url
+              if v.featured_media
+                assign spot_media = v.featured_media
+              endif
+              break
+            endif
+          endfor
+        endif
+        assign sx = spot.x
+        assign sy = spot.y
+        assign sy_num = sy | plus: 0
+        assign delay = i | times: 0.7
+      -%}
+      {%- if product != nil -%}
+    <div class="ohf-spot{% if sy_num > 50 %} ohf-spot--up{% endif %}" style="--sx: {{ sx }}%; --sy: {{ sy }}%; --pd: {{ delay }}s;">
+      <button
+        class="ohf-spot__dot"
+        type="button"
+        aria-expanded="false"
+        aria-controls="Spot-{{ key }}-{{ i }}"
+        aria-label="Show {{ product.title | escape }}"
+        data-spot
+      ></button>
+      <div class="ohf-small-card" id="Spot-{{ key }}-{{ i }}">
+        <a class="ohf-small-card__body" href="{{ spot_url }}">
+          {%- if spot_media -%}
+            {{ spot_media | image_url: width: 160 | image_tag: width: 78, height: 78, alt: '', loading: 'lazy' }}
+          {%- endif -%}
+          <span class="ohf-small-card__info">
+            <span class="ohf-small-card__name">{{ product.title | escape }}</span>
+            <span class="ohf-small-card__link">View product <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
+      </div>
+    </div>
+        {%- assign i = i | plus: 1 -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- else -%}
   {%- for product in products limit: 3 -%}
     {%- liquid
       assign i = forloop.index0
@@ -71,6 +142,8 @@
       endif
       assign sy_num = sy | plus: 0
       assign delay = i | times: 0.7
+      assign spot_url = product.url
+      assign spot_media = product.featured_media
     -%}
     <div class="ohf-spot{% if sy_num > 50 %} ohf-spot--up{% endif %}" style="--sx: {{ sx }}%; --sy: {{ sy }}%; --pd: {{ delay }}s;">
       <button
@@ -82,9 +155,9 @@
         data-spot
       ></button>
       <div class="ohf-small-card" id="Spot-{{ key }}-{{ i }}">
-        <a class="ohf-small-card__body" href="{{ product.url }}">
-          {%- if product.featured_media -%}
-            {{ product.featured_media | image_url: width: 160 | image_tag: width: 78, height: 78, alt: '', loading: 'lazy' }}
+        <a class="ohf-small-card__body" href="{{ spot_url }}">
+          {%- if spot_media -%}
+            {{ spot_media | image_url: width: 160 | image_tag: width: 78, height: 78, alt: '', loading: 'lazy' }}
           {%- endif -%}
           <span class="ohf-small-card__info">
             <span class="ohf-small-card__name">{{ product.title | escape }}</span>
@@ -94,4 +167,5 @@
       </div>
     </div>
   {%- endfor -%}
+  {%- endif -%}
 </figure>
