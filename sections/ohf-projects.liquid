@@ -10,6 +10,8 @@
     entry featuring one of that project's products (people wearing the merch, as in the concept). Otherwise, or when
     there are none yet: the block's own photo, else the collection's image, else the first product with that tag.
 {%- endcomment -%}
+{%- comment -%} Paginated by 250: an unpaginated loop over metaobject values stops at 50 entries. {%- endcomment -%}
+{%- paginate shop.metaobjects.worn_photo.values by 250 -%}
 {%- liquid
   assign projects = section.blocks | where: 'type', 'project'
   assign preview_cards = ''
@@ -100,6 +102,7 @@
 
   <ohf-ppreview class="ohf-ppreview" aria-hidden="true">{{ preview_cards }}</ohf-ppreview>
 </section>
+{%- endpaginate -%}
 
 {% stylesheet %}
   .ohf-projects {

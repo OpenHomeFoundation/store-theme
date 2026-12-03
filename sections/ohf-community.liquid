@@ -1,8 +1,9 @@
 {%- comment -%}
   "Spotted in the community" (redesign 2026): a slowly drifting strip of tilted photo prints of people wearing the merch,
   with "where it was taken" captions and pins that open a small product card.
-  - Photos come from Worn photo entries whose Source is Community (Content › Metaobjects, type worn_photo; photoshoot
-    photos only appear on product pages), then from this section's own Photo blocks (handy for one-offs).
+  - Photos: the entries picked in the section's Photos setting, in that order (any source); when none are picked,
+    every active Worn photo entry whose Source is Community (Content › Metaobjects, type worn_photo). Then this
+    section's own Photo blocks (handy for one-offs). Paginated by 250: an unpaginated loop stops at 50 entries.
   - New random order on every visit; each print keeps the tilt of its slot.
   - Motion (assets in the script below): drifts on its own, pauses while the mouse is over it or a product card is
     open, follows swipes, trackpads and mouse drags with momentum, and loops seamlessly (the set is cloned once,
@@ -10,14 +11,24 @@
   - Mouse: hovering a print straightens it, shows its caption and the product card for the pin nearest the pointer.
     Touch and keyboard: tap/press a pin to open its card.
 {%- endcomment -%}
+{%- paginate shop.metaobjects.worn_photo.values by 250 -%}
 {%- liquid
-  assign entries = shop.metaobjects.worn_photo.values
+  assign picked = section.settings.photos
+  if picked != blank
+    assign entries = picked
+  else
+    assign entries = shop.metaobjects.worn_photo.values
+  endif
   assign block_photos = section.blocks | where: 'type', 'photo'
   assign community_count = 0
   for entry in entries
-    if entry.source.value != 'Photoshoot' and entry.photo.value != blank
-      assign community_count = community_count | plus: 1
+    if entry.photo.value == blank
+      continue
     endif
+    if picked == blank and entry.source.value == 'Photoshoot'
+      continue
+    endif
+    assign community_count = community_count | plus: 1
   endfor
   assign total = community_count | plus: block_photos.size
 -%}
@@ -40,7 +51,17 @@
       <div class="ohf-strip__track" data-strip-track>
         <div class="ohf-strip__set" data-strip-set>
           {%- for entry in entries -%}
-            {%- if entry.photo.value != blank and entry.source.value != 'Photoshoot' -%}
+            {%- liquid
+              assign show = true
+              if entry.photo.value == blank
+                assign show = false
+              elsif picked == blank and entry.source.value == 'Photoshoot'
+                assign show = false
+              endif
+            -%}
+            {%- if show -%}
+              {%- comment -%} The full product list as stored (raw IDs), including products not sold in this market {%- endcomment -%}
+              {%- capture products_raw -%}{{ entry.products }}{%- endcapture -%}
               {%- render 'ohf-polaroid',
                 image: entry.photo.value,
                 alt: entry.description.value,
@@ -48,6 +69,7 @@
                 event: entry.event.value,
                 products: entry.products.value,
                 pins: entry.pins.value,
+                products_raw: products_raw,
                 key: entry.system.handle
               -%}
             {%- endif -%}
@@ -77,6 +99,7 @@
     </p>
   </div>
 {%- endif -%}
+{%- endpaginate -%}
 
 {% stylesheet %}
   .ohf-community {
@@ -629,8 +652,16 @@
       "default": "At meetups, hackathons, and halfway across the world: we love seeing your support for our projects."
     },
     {
+      "type": "metaobject_list",
+      "id": "photos",
+      "label": "Photos",
+      "metaobject_type": "worn_photo",
+      "limit": 50,
+      "info": "Pick the Worn photo entries to show, in order. Leave empty to show every active Community photo."
+    },
+    {
       "type": "paragraph",
-      "content": "Photos come from Community photo entries (Content › Metaobjects) first, then from Photo blocks below."
+      "content": "Photo blocks below are added after these."
     }
   ],
   "blocks": [
