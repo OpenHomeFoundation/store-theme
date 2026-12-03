@@ -34,7 +34,7 @@
         "button_1_label": "Shop all",
         "button_1_link": "shopify://collections/all",
         "button_2_label": "Read the manifesto",
-        "button_2_link": "",
+        "button_2_link": "shopify://pages/why-it-matters",
         "size": "home",
         "pin": true
       }
