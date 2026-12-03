@@ -9,19 +9,13 @@
  */
 {
   "sections": {
-    "main": {
-      "type": "ohf-page",
-      "settings": {
-        "kicker": "",
-        "compact_bottom": true
-      }
-    },
     "form": {
       "type": "ohf-contact-form",
       "settings": {
         "heading": "Send us a message",
         "show_phone": true,
-        "note": ""
+        "note": "",
+        "show_page": true
       }
     },
     "ohf_join": {
@@ -39,7 +33,6 @@
     }
   },
   "order": [
-    "main",
     "form",
     "ohf_join"
   ]

@@ -1,12 +1,28 @@
 {%- comment -%}
   OHF contact form (redesign 2026). Shopify's own contact form ({% form 'contact' %}): messages go to the store's
   sender email exactly as with Dawn's form, with the same field names (name, email, phone, comment).
-  Shown under the page content on the contact page template.
+  On the contact page template it shows the page's title and text on the left and the form on the right
+  (setting: Show the page beside the form); on narrow screens they stack.
 {%- endcomment -%}
 {{ 'ohf-page.css' | asset_url | stylesheet_tag }}
 
-<div class="ohf-contact">
-  <div class="ohf-wrap">
+{%- assign beside = false -%}
+{%- if section.settings.show_page and page != blank -%}
+  {%- assign beside = true -%}
+{%- endif -%}
+<div class="ohf-contact{% if beside %} ohf-contact--beside{% endif %}">
+  <div class="ohf-wrap{% if beside %} ohf-contact__grid{% endif %}">
+    {%- if beside -%}
+      <div class="ohf-contact__intro">
+        <header class="ohf-page__head">
+          <h1 class="ohf-page__title">{{ page.title | escape }}</h1>
+        </header>
+        {%- if page.content != blank -%}
+          <div class="ohf-prose">{{ page.content }}</div>
+        {%- endif -%}
+      </div>
+      <div class="ohf-contact__panel">
+    {%- endif -%}
     {%- if section.settings.heading != blank -%}
       <h2 class="ohf-contact__heading">{{ section.settings.heading | escape }}</h2>
     {%- endif -%}
@@ -105,6 +121,9 @@
         {%- endif -%}
       </div>
     {%- endform -%}
+    {%- if beside -%}
+      </div>
+    {%- endif -%}
   </div>
 </div>
 
@@ -222,9 +241,35 @@
   .ohf-contact__status--error {
     background: color-mix(in srgb, #c41e3a 14%, #fff);
   }
+  .ohf-contact--beside {
+    padding-top: 72px;
+  }
+  .ohf-contact__grid {
+    display: grid;
+    gap: 56px;
+  }
+  @media (min-width: 990px) {
+    .ohf-contact__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      column-gap: clamp(48px, 6vw, 112px);
+      align-items: start;
+    }
+    .ohf-contact__panel {
+      position: sticky;
+      top: 132px;
+      padding-top: 12px;
+    }
+    .ohf-contact__intro .ohf-page__head {
+      position: static;
+      margin-bottom: 40px;
+    }
+  }
   @media (max-width: 640px) {
     .ohf-contact {
       padding-block: 32px 72px;
+    }
+    .ohf-contact--beside {
+      padding-top: 40px;
     }
     .ohf-contact__row {
       grid-template-columns: 1fr;
@@ -241,6 +286,13 @@
     {
       "type": "paragraph",
       "content": "Shopify's contact form: messages are sent to the store's sender email (Settings › Notifications)."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_page",
+      "label": "Show the page beside the form",
+      "default": false,
+      "info": "On a page template: the page's title and text on the left, the form on the right. Remove the OHF page section from the template when this is on."
     },
     {
       "type": "text",
