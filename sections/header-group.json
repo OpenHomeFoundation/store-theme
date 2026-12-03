@@ -32,96 +32,168 @@
         "show_lights": true
       },
       "blocks": {
-        "photo_ohf00220": {
-          "type": "photo",
-          "settings": {
-            "image": "shopify://shop_images/worn-ohf00220.jpg",
-            "match": ""
-          }
-        },
-        "photo_dscf2678": {
-          "type": "photo",
-          "settings": {
-            "image": "shopify://shop_images/worn-dscf2678.jpg",
-            "match": ""
-          }
-        },
-        "photo_ohf00132": {
+        "photo_any_ohf00132": {
           "type": "photo",
           "settings": {
             "image": "shopify://shop_images/worn-ohf00132.jpg",
             "match": ""
           }
         },
-        "photo_dscf2702": {
+        "photo_any_dscf2702": {
           "type": "photo",
           "settings": {
             "image": "shopify://shop_images/worn-dscf2702.jpg",
             "match": ""
           }
         },
-        "photo_ohf00211": {
+        "photo_t_shirts_polos_ohf00211": {
           "type": "photo",
           "settings": {
             "image": "shopify://shop_images/worn-ohf00211.jpg",
-            "match": ""
+            "match": "T-Shirts & Polos"
           }
         },
-        "photo_ohf00058": {
+        "photo_t_shirts_polos_ohf00132": {
           "type": "photo",
           "settings": {
-            "image": "shopify://shop_images/worn-ohf00058.jpg",
-            "match": ""
+            "image": "shopify://shop_images/worn-ohf00132.jpg",
+            "match": "T-Shirts & Polos"
           }
         },
-        "photo_ohf00049": {
+        "photo_sweatshirts_ohf00049": {
           "type": "photo",
           "settings": {
             "image": "shopify://shop_images/worn-ohf00049.jpg",
-            "match": ""
+            "match": "Sweatshirts"
           }
         },
-        "photo_ohf00048": {
-          "type": "photo",
-          "settings": {
-            "image": "shopify://shop_images/worn-ohf00048.jpg",
-            "match": ""
-          }
-        },
-        "photo_dscf2680": {
+        "photo_sweatshirts_dscf2680": {
           "type": "photo",
           "settings": {
             "image": "shopify://shop_images/worn-dscf2680.jpg",
-            "match": ""
+            "match": "Sweatshirts"
           }
         },
-        "photo_ohf00002": {
+        "photo_hats_pxl_20261107_143327334": {
           "type": "photo",
           "settings": {
-            "image": "shopify://shop_images/worn-ohf00002.jpg",
-            "match": ""
+            "image": "shopify://shop_images/worn-pxl-20261107-143327334.jpg",
+            "match": "Hats"
           }
         },
-        "photo_ohf00074": {
+        "photo_hats_20261107_165423": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-20261107-165423.jpg",
+            "match": "Hats"
+          }
+        },
+        "photo_stickers_paper_ohf00074": {
           "type": "photo",
           "settings": {
             "image": "shopify://shop_images/worn-ohf00074.jpg",
-            "match": ""
+            "match": "Stickers & paper"
+          }
+        },
+        "photo_accessories_ohf00002": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-ohf00002.jpg",
+            "match": "Accessories"
+          }
+        },
+        "photo_open_home_foundation_ohf00220": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-ohf00220.jpg",
+            "match": "Open Home Foundation"
+          }
+        },
+        "photo_open_home_foundation_dscf2678": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-dscf2678.jpg",
+            "match": "Open Home Foundation"
+          }
+        },
+        "photo_open_home_foundation_dscf2702": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-dscf2702.jpg",
+            "match": "Open Home Foundation"
+          }
+        },
+        "photo_home_assistant_dscf2680": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-dscf2680.jpg",
+            "match": "Home Assistant"
+          }
+        },
+        "photo_home_assistant_ohf00211": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-ohf00211.jpg",
+            "match": "Home Assistant"
+          }
+        },
+        "photo_home_assistant_20261107_141000": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-20261107-141000.jpg",
+            "match": "Home Assistant"
+          }
+        },
+        "photo_esphome_ohf00114": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-ohf00114.jpg",
+            "match": "ESPHome"
+          }
+        },
+        "photo_esphome_ohf00077": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-ohf00077.jpg",
+            "match": "ESPHome"
+          }
+        },
+        "photo_music_assistant_ohf00224": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-ohf00224.jpg",
+            "match": "Music Assistant"
+          }
+        },
+        "photo_music_assistant_ohf00111": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/worn-ohf00111.jpg",
+            "match": "Music Assistant"
           }
         }
       },
       "block_order": [
-        "photo_ohf00220",
-        "photo_dscf2678",
-        "photo_ohf00132",
-        "photo_dscf2702",
-        "photo_ohf00211",
-        "photo_ohf00058",
-        "photo_ohf00049",
-        "photo_ohf00048",
-        "photo_dscf2680",
-        "photo_ohf00002",
-        "photo_ohf00074"
+        "photo_any_ohf00132",
+        "photo_any_dscf2702",
+        "photo_t_shirts_polos_ohf00211",
+        "photo_t_shirts_polos_ohf00132",
+        "photo_sweatshirts_ohf00049",
+        "photo_sweatshirts_dscf2680",
+        "photo_hats_pxl_20261107_143327334",
+        "photo_hats_20261107_165423",
+        "photo_stickers_paper_ohf00074",
+        "photo_accessories_ohf00002",
+        "photo_open_home_foundation_ohf00220",
+        "photo_open_home_foundation_dscf2678",
+        "photo_open_home_foundation_dscf2702",
+        "photo_home_assistant_dscf2680",
+        "photo_home_assistant_ohf00211",
+        "photo_home_assistant_20261107_141000",
+        "photo_esphome_ohf00114",
+        "photo_esphome_ohf00077",
+        "photo_music_assistant_ohf00224",
+        "photo_music_assistant_ohf00111"
       ]
     }
   },
