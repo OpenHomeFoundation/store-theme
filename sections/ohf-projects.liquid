@@ -328,6 +328,7 @@
           this.section?.removeEventListener('pointermove', this.onMove);
           this.section?.removeEventListener('pointerleave', this.onLeave);
           cancelAnimationFrame(this.frame);
+          Object.values(this.timers || {}).forEach(clearTimeout);
         }
 
         show(id) {
@@ -337,12 +338,24 @@
             this.cx = this.x;
             this.cy = this.y;
           }
-          if (id && id !== this.shown) this.pickPhoto(id);
+          // Swap a project's photo only once its card has faded out; coming straight back keeps the same one
+          if (this.shown) this.queueNext(this.shown);
+          if (id) clearTimeout(this.timers?.[id]);
           this.shown = id;
           this.querySelectorAll('.ohf-ppreview__card').forEach((c) => c.classList.toggle('is-on', c.dataset.for === id));
         }
 
-        // A fresh hover on a project with worn photos shows a random one (never the same twice in a row)
+        queueNext(id) {
+          this.timers = this.timers || {};
+          clearTimeout(this.timers[id]);
+          this.timers[id] = setTimeout(() => {
+            delete this.timers[id];
+            if (this.shown !== id) this.pickPhoto(id);
+          }, 600);
+        }
+
+        // The next hover on a project with worn photos shows a different random one. It's swapped in while the
+        // card is hidden, and only once loaded, so a photo never changes in view.
         pickPhoto(id) {
           const card = this.querySelector(`.ohf-ppreview__card[data-for="${id}"]`);
           const photos = (card?.dataset.photos || '').split('|').filter(Boolean);
@@ -350,8 +363,14 @@
           const img = card.querySelector('img');
           const options = photos.filter((u) => !img.src.endsWith(u.replace(/^https?:/, '')) && img.src !== u);
           if (!options.length) return;
-          img.removeAttribute('srcset');
-          img.src = options[Math.floor(Math.random() * options.length)];
+          const next = options[Math.floor(Math.random() * options.length)];
+          const pre = new Image();
+          pre.onload = () => {
+            if (this.shown === id) return;
+            img.removeAttribute('srcset');
+            img.src = next;
+          };
+          pre.src = next;
         }
 
         // The card trails the pointer slightly (eased), or follows it exactly with reduced motion
