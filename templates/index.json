@@ -42,10 +42,10 @@
     "ohf_new_collection": {
       "type": "ohf-product-rail",
       "settings": {
-        "collection": "best-sellers",
+        "collection": "winter-warmers",
         "products_to_show": 8,
-        "kicker": "Best sellers",
-        "heading": "Community favourites",
+        "kicker": "Winter warmers",
+        "heading": "Wrap up warm, keep it local",
         "layout": "full",
         "background": "#E5DAC8",
         "show_view_all": true,
