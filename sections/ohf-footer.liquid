@@ -74,6 +74,8 @@
             {%- if link.links != blank -%}
               <ul role="list">
                 {%- for child in link.links -%}
+                  {%- comment -%} Skip links to empty collections (e.g. New collection between drops), as the header does {%- endcomment -%}
+                  {%- if child.type == 'collection_link' and child.object.products_count == 0 -%}{%- continue -%}{%- endif -%}
                   {%- assign item_title = child.title | downcase -%}
                   <li>
                     <a href="{{ child.url }}">
