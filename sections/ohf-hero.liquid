@@ -243,6 +243,9 @@
           this.marker = document.createElement('div');
           this.marker.setAttribute('aria-hidden', 'true');
           this.marker.style.height = '0';
+          // Dawn hides empty divs (div:empty { display: none }); a hidden marker measures as "top of the screen"
+          // wherever you are, which kept the scroll effect at 0
+          this.marker.style.display = 'block';
           this.wrapper.before(this.marker);
 
           const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
