@@ -2,12 +2,9 @@
   "Join the Open Home crowd" (redesign 2026): a big centred call to join the community. Real OHF stickers
   pop up under the pointer as it moves, tilt, drift and fade away (two layers: some land behind the text,
   some in front). On touch screens a tap drops one. With reduced motion they appear and fade without moving.
-  Sticker artwork: assets/ohf-sticker-01…12.webp, from the print files, sized in proportion to the printed
-  stickers. They're inside a <template>, so they only download once someone moves over the section.
+  Sticker artwork: assets/ohf-sticker-01…12.webp, listed in snippets/ohf-sticker-designs.liquid (shared with the
+  404 page). They're inside a <template>, so they only download once someone moves over the section.
 {%- endcomment -%}
-{%- liquid
-  assign widths = '140,140,150,140,170,150,140,150,200,130,170,195' | split: ','
--%}
 <ohf-join class="ohf-join" role="region" aria-labelledby="OhfJoinTitle-{{ section.id }}">
   {%- if section.settings.show_stickers -%}
     <div class="ohf-join__stickers" aria-hidden="true" data-join-back></div>
@@ -42,20 +39,7 @@
   </div>
 
   {%- if section.settings.show_stickers -%}
-    <template data-join-designs>
-      {%- for w in widths -%}
-        {%- capture file -%}ohf-sticker-{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}.webp{%- endcapture -%}
-        <img
-          class="ohf-jst"
-          src="{{ file | asset_url }}"
-          alt=""
-          width="{{ w | times: 0.68 | round }}"
-          height="{{ w | times: 0.68 | round }}"
-          style="--w: {{ w }}px"
-          draggable="false"
-        >
-      {%- endfor -%}
-    </template>
+    {%- render 'ohf-sticker-designs', class: 'ohf-jst' -%}
   {%- endif -%}
 </ohf-join>
 
@@ -184,7 +168,7 @@
       'ohf-join',
       class extends HTMLElement {
         connectedCallback() {
-          const tpl = this.querySelector('[data-join-designs]');
+          const tpl = this.querySelector('[data-sticker-designs]');
           this.back = this.querySelector('[data-join-back]');
           this.front = this.querySelector('[data-join-front]');
           if (!tpl || !this.back) return;

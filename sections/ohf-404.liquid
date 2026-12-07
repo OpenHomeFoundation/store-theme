@@ -2,11 +2,20 @@
   OHF 404 page (redesign 2026): a big "404", a heading, a line of text, a search field and a Shop all button.
   Keeps the Plausible "404" event from the old page (with the missing path), so broken links still show up in
   the analytics dashboard.
+  Sticker pile (v1): moving the mouse drops the real OHF stickers (as in the Join section), but here they stay
+  and pile up around the content, never on it. Taps drop one on touch screens. Script: assets/ohf-sticker-pile.js.
 {%- endcomment -%}
 {{ 'ohf-page.css' | asset_url | stylesheet_tag }}
 
-<div class="ohf-page ohf-404">
-  <div class="ohf-wrap">
+{%- if section.settings.show_stickers -%}
+  <script src="{{ 'ohf-sticker-pile.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+<ohf-sticker-pile class="ohf-page ohf-404">
+  {%- if section.settings.show_stickers -%}
+    <div class="ohf-404__pile" aria-hidden="true" data-pile></div>
+  {%- endif -%}
+  <div class="ohf-wrap" data-pile-keepout>
     <p class="ohf-404__code" aria-hidden="true">404</p>
     <h1 class="ohf-page__title">{{ section.settings.heading | escape }}</h1>
     {%- if section.settings.text != blank -%}
@@ -32,13 +41,60 @@
       {%- render 'ohf-icon', icon: 'arrow-right', size: 18 -%}
     </a>
   </div>
-</div>
+  {%- if section.settings.show_stickers -%}
+    {%- render 'ohf-sticker-designs', class: 'ohf-pst' -%}
+  {%- endif -%}
+</ohf-sticker-pile>
 
 <script>
   if (window.plausible) plausible('404', { props: { path: document.location.pathname } });
 </script>
 
 {% stylesheet %}
+  .ohf-page.ohf-404 {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+  .ohf-page.ohf-404 > .ohf-wrap {
+    position: relative;
+    z-index: 2;
+  }
+  /* Sticker pile: behind the content, stickers stay where they land */
+  .ohf-404__pile {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .ohf-404__pile .ohf-pst {
+    position: absolute;
+    width: calc(var(--w, 140px) * 0.68);
+    height: auto;
+    translate: -50% -50%;
+    rotate: var(--r, 0deg);
+    user-select: none;
+    animation: ohf-pst-slap 0.45s cubic-bezier(0.3, 1.35, 0.5, 1) both;
+  }
+  @keyframes ohf-pst-slap {
+    0% {
+      scale: 1.35;
+      opacity: 0;
+      rotate: calc(var(--r, 0deg) - 8deg);
+    }
+    40% {
+      opacity: 1;
+    }
+    to {
+      scale: 1;
+      rotate: var(--r, 0deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ohf-404__pile .ohf-pst {
+      animation: none;
+    }
+  }
   /* One centred column: 404, heading, text, search, Shop all. Overrides the two-column layout ohf-page.css
      gives text pages on wide screens. */
   .ohf-page.ohf-404 .ohf-wrap {
@@ -106,6 +162,13 @@
     "templates": ["404"]
   },
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_stickers",
+      "default": true,
+      "label": "Sticker pile",
+      "info": "Moving the mouse drops OHF stickers that stay and pile up around the content."
+    },
     {
       "type": "text",
       "id": "heading",
