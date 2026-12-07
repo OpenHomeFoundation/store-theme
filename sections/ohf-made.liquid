@@ -2,7 +2,14 @@
   OHF "How it's made" (redesign 2026, Why it matters page): a big heading on the left, the story and a button on
   the right. Two columns on desktop, stacked on smaller screens.
 {%- endcomment -%}
-<div class="ohf-made" id="ohf-made-{{ section.id }}">
+{%- comment -%} Anchor for links like /pages/why-it-matters#made (Anchor setting); falls back to a unique id {%- endcomment -%}
+{%- liquid
+  assign anchor = section.settings.anchor | handleize
+  if anchor == blank
+    assign anchor = 'ohf-made-' | append: section.id
+  endif
+-%}
+<div class="ohf-made" id="{{ anchor }}">
   <div class="ohf-wrap ohf-made__top">
     <div>
       {%- if section.settings.kicker != blank -%}
@@ -87,6 +94,13 @@
   "tag": "section",
   "class": "ohf-made-section",
   "settings": [
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor",
+      "default": "made",
+      "info": "Lets menus link straight to this section, e.g. /pages/why-it-matters#made. Lower case, no spaces, and unique on the page."
+    },
     {
       "type": "text",
       "id": "kicker",
