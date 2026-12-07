@@ -39,6 +39,21 @@
 </script>
 
 {% stylesheet %}
+  /* One centred column: 404, heading, text, search, Shop all. Overrides the two-column layout ohf-page.css
+     gives text pages on wide screens. */
+  .ohf-page.ohf-404 .ohf-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .ohf-404 .ohf-page__title,
+  .ohf-404 .ohf-page__lede {
+    margin-inline: auto;
+  }
+  .ohf-404 .ohf-page__lede {
+    max-width: 520px;
+  }
   .ohf-404__code {
     margin: 0 0 var(--s16);
     font-family: var(--font-heading-family);
@@ -51,8 +66,9 @@
   .ohf-404__search {
     display: flex;
     gap: var(--s12);
+    width: 100%;
     max-width: 560px;
-    margin: 40px 0 var(--s24);
+    margin: 40px auto var(--s24);
   }
   .ohf-404__search .ohf-field__input {
     flex: 1;
