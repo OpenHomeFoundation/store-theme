@@ -1,0 +1,25 @@
+{%- comment -%}
+  The 12 real OHF sticker designs (redesign 2026), inside a <template> so they only download once a script
+  clones them. Sized in proportion to the printed stickers. Used by the Join section's sticker trail and the
+  404 page's sticker pile.
+
+  Accepts:
+  - class: {String} class for each sticker image (required)
+{%- endcomment -%}
+{%- liquid
+  assign widths = '140,140,150,140,170,150,140,150,200,130,170,195' | split: ','
+-%}
+<template data-sticker-designs>
+  {%- for w in widths -%}
+    {%- capture file -%}ohf-sticker-{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}.webp{%- endcapture -%}
+    <img
+      class="{{ class }}"
+      src="{{ file | asset_url }}"
+      alt=""
+      width="{{ w | times: 0.68 | round }}"
+      height="{{ w | times: 0.68 | round }}"
+      style="--w: {{ w }}px"
+      draggable="false"
+    >
+  {%- endfor -%}
+</template>
