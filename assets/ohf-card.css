@@ -24,17 +24,10 @@ product-component:has(> .ohf-card-wrapper),
   transition: background-color var(--dur-ui) var(--ease), border-color var(--dur-ui) var(--ease);
 }
 
-.ohf-card:hover {
-  background: color-mix(in srgb, var(--cta-hover) 45%, #fff);
-}
-
 :root[data-lights='off'] .ohf-card {
   background: color-mix(in srgb, var(--ohf-light-grey) 6%, var(--bg));
 }
 
-:root[data-lights='off'] .ohf-card:hover {
-  background: color-mix(in srgb, var(--ohf-light-grey) 12%, var(--bg));
-}
 
 /* Photo */
 .ohf-card__visual {
@@ -58,35 +51,51 @@ product-component:has(> .ohf-card-wrapper),
   object-fit: cover;
   display: block;
   border-radius: var(--r-xs);
-  transition: opacity var(--dur-in) var(--ease), scale var(--dur-in) var(--ease);
+  /* Leaving a card: back to normal quickly */
+  transition: opacity 0.3s var(--ease), scale 0.3s var(--ease);
+  /* Kept on its own layer all the time, so the photo doesn't jump a pixel when the zoom ends */
+  will-change: opacity, scale;
+  backface-visibility: hidden;
 }
 
+/* The second photo sits on top and fades in over the first, which stays fully visible underneath, so the
+   swap never dims halfway (the old cross-fade let the grey background show through). */
 .ohf-card__img--back {
+  z-index: 1;
   opacity: 0;
 }
 
-.ohf-card:hover .ohf-card__img--front {
-  scale: 1.04;
+/* Hover, only for a real mouse (on touch screens :hover sticks after a tap or scroll). Hover intent: the blue
+   background and the photo swap start only after the pointer rests on a card for 0.15s, so sweeping across a
+   row doesn't light up every card it passes. Leaving has no delay. */
+@media (hover: hover) and (pointer: fine) {
+  .ohf-card:hover {
+    background: color-mix(in srgb, var(--cta-hover) 45%, #fff);
+    transition-delay: 0.15s;
+  }
+
+  :root[data-lights='off'] .ohf-card:hover {
+    background: color-mix(in srgb, var(--ohf-light-grey) 12%, var(--bg));
+  }
+
+  .ohf-card:hover .ohf-card__img {
+    transition-duration: var(--dur-in);
+    transition-delay: 0.15s;
+  }
+
+  .ohf-card:hover .ohf-card__img--front,
+  .ohf-card:hover .ohf-card__img--back {
+    scale: 1.04;
+  }
+
+  .ohf-card:hover .ohf-card__img--back {
+    opacity: 1;
+  }
 }
 
-.ohf-card:hover .ohf-card__media--swap .ohf-card__img--front {
-  opacity: 0;
-}
-
-.ohf-card:hover .ohf-card__img--back {
-  opacity: 1;
-  scale: 1.04;
-}
-
-/* Hover intent: the blue background and the photo swap start only after the pointer rests on a card for a
-   moment, so sweeping across a row doesn't flash every card it passes. Leaving has no delay. */
-.ohf-card:hover,
-.ohf-card:hover .ohf-card__img {
-  transition-delay: 0.1s;
-}
-
-/* Swatch hover preview (card-color-swatches.js toggles .is-active) */
+/* Swatch hover preview (card-color-swatches.js toggles .is-active), above the hover photo */
 .ohf-card .card__color-preview {
+  z-index: 2;
   opacity: 0;
   pointer-events: none;
 }
