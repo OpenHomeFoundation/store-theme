@@ -19,6 +19,8 @@
   assign count_text = section.settings.view_all_sub | replace: '[count]', c.products_count
   assign bg = section.settings.background
   assign texture = section.settings.texture
+  # A tiled texture is fetched at twice its tile size, so it stays sharp on high-density screens
+  assign tile_px = section.settings.tile_size | times: 2
 -%}
 
 {%- if c != blank and c.products_count > 0 -%}
@@ -27,7 +29,7 @@
   <section
     class="ohf-rail-section ohf-rail-section--{{ layout }}{% if texture != blank %} ohf-rail-section--texture ohf-rail-section--texture-{{ section.settings.texture_mode }}{% endif %}{% if section.settings.art_side == 'right' %} ohf-rail-section--art-right{% endif %}"
     aria-labelledby="OhfRailTitle-{{ section.id }}"
-    style="{% if bg != blank and bg.alpha > 0 %}--rail-bg: {{ bg }};{% endif %} --rail-end: {{ section.settings.view_all_color }};{% if texture != blank %}{% if section.settings.texture_mode == 'tile' %} --rail-texture: url('{{ texture | image_url: width: 800 }}'); --rail-texture-size: {{ section.settings.tile_size }}px;{% else %} --rail-texture: image-set(url('{{ texture | image_url: width: 1200 }}') 1x, url('{{ texture | image_url: width: 2400 }}') 2x);{% endif %}{% endif %}"
+    style="{% if bg != blank and bg.alpha > 0 %}--rail-bg: {{ bg }};{% endif %} --rail-end: {{ section.settings.view_all_color }};{% if texture != blank %}{% if section.settings.texture_mode == 'tile' %} --rail-texture: url('{{ texture | image_url: width: tile_px }}'); --rail-texture-size: {{ section.settings.tile_size }}px;{% else %} --rail-texture: image-set(url('{{ texture | image_url: width: 1200 }}') 1x, url('{{ texture | image_url: width: 2400 }}') 2x);{% endif %}{% endif %}"
   >
     {%- capture head -%}
       <div class="ohf-rail-section__head">
