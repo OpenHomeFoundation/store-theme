@@ -78,6 +78,13 @@ product-component:has(> .ohf-card-wrapper),
   scale: 1.04;
 }
 
+/* Hover intent: the blue background and the photo swap start only after the pointer rests on a card for a
+   moment, so sweeping across a row doesn't flash every card it passes. Leaving has no delay. */
+.ohf-card:hover,
+.ohf-card:hover .ohf-card__img {
+  transition-delay: 0.1s;
+}
+
 /* Swatch hover preview (card-color-swatches.js toggles .is-active) */
 .ohf-card .card__color-preview {
   opacity: 0;
