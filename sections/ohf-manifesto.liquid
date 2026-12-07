@@ -16,7 +16,14 @@
   endif
 -%}
 
-<ohf-manifesto class="ohf-manifesto" id="ohf-manifesto-{{ section.id }}">
+{%- comment -%} Anchor for links like /pages/why-it-matters#manifesto (Anchor setting); falls back to a unique id {%- endcomment -%}
+{%- liquid
+  assign anchor = section.settings.anchor | handleize
+  if anchor == blank
+    assign anchor = 'ohf-manifesto-' | append: section.id
+  endif
+-%}
+<ohf-manifesto class="ohf-manifesto" id="{{ anchor }}">
   <div class="ohf-wrap ohf-manifesto__shell">
     {%- if section.settings.kicker != blank -%}
       <p class="ohf-kicker ohf-manifesto__kicker">{{ section.settings.kicker | escape }}</p>
@@ -156,6 +163,13 @@
   "tag": "section",
   "class": "ohf-manifesto-section",
   "settings": [
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor",
+      "default": "manifesto",
+      "info": "Lets menus link straight to this section, e.g. /pages/why-it-matters#manifesto. Lower case, no spaces, and unique on the page."
+    },
     {
       "type": "text",
       "id": "kicker",

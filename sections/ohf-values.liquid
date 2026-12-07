@@ -6,7 +6,14 @@
   With reduced motion turned on, the cards are simply listed one under another.
   Card artwork: the block's image, else the theme's artwork for the card's colour (assets/ohf-value-*.webp).
 {%- endcomment -%}
-<ohf-values class="ohf-values" id="ohf-values-{{ section.id }}" data-step="1">
+{%- comment -%} Anchor for links like /pages/why-it-matters#values (Anchor setting); falls back to a unique id {%- endcomment -%}
+{%- liquid
+  assign anchor = section.settings.anchor | handleize
+  if anchor == blank
+    assign anchor = 'ohf-values-' | append: section.id
+  endif
+-%}
+<ohf-values class="ohf-values" id="{{ anchor }}" data-step="1">
   <div class="ohf-wrap ohf-values__head ohf-reveal">
     {%- if section.settings.kicker != blank -%}
       <p class="ohf-kicker">{{ section.settings.kicker | escape }}</p>
@@ -318,6 +325,13 @@
   "class": "ohf-values-section",
   "max_blocks": 3,
   "settings": [
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor",
+      "default": "values",
+      "info": "Lets menus link straight to this section, e.g. /pages/why-it-matters#values. Lower case, no spaces, and unique on the page."
+    },
     {
       "type": "text",
       "id": "kicker",

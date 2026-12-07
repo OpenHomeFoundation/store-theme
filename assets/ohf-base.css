@@ -329,3 +329,10 @@ html:not(.ohf-motion) .ohf-reveal {
     transition: none;
   }
 }
+
+/* Section anchors (e.g. /pages/why-it-matters#made): land below the floating header, not under it */
+.ohf-manifesto,
+.ohf-made,
+.ohf-values {
+  scroll-margin-top: 100px;
+}
