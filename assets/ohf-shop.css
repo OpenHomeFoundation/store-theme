@@ -33,6 +33,10 @@
   z-index: 1;
   padding-block: 72px;
 }
+/* With a photo the band is twice as tall, so the photo has room (Clelia's prototype, 7 Dec) */
+.ohf-shop__intro--photo .ohf-shop__intro-in {
+  padding-block: 144px;
+}
 .ohf-shop__kicker {
   margin: 0;
   font-family: var(--font-heading-family);
@@ -225,6 +229,9 @@ a.ohf-shop__page:hover {
   }
   .ohf-shop__intro-in {
     padding-block: 40px 56px;
+  }
+  .ohf-shop__intro--photo .ohf-shop__intro-in {
+    padding-block: 112px 136px;
   }
   .ohf-shop__intro--photo::after {
     background: rgba(9, 32, 46, 0.62);

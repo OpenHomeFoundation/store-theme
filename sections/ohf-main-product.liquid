@@ -88,78 +88,42 @@
         </button>
       </div>
 
-      <div class="ohf-pdp__thumbs" role="group" aria-label="Product photos" data-gallery-thumbs>
-        {%- for media in product.media -%}
-          {%- if media.media_type == 'image' -%}
-            <button
-              type="button"
-              class="ohf-pdp__thumb{% if media.id == first.id %} is-current{% endif %}"
-              aria-label="Show photo {{ forloop.index }}{% if media.alt != blank %}: {{ media.alt | escape }}{% endif %}"
-              {% if media.id == first.id %}
-                aria-current="true"
-              {% endif %}
-              data-media-id="{{ media.id }}"
-              data-src="{{ media | image_url: width: 1600 }}"
-              data-full="{{ media | image_url: width: 2400 }}"
-              data-alt="{{ media.alt | escape }}"
-            >
-              {{ media | image_url: width: 200 | image_tag: width: 96, height: 96, loading: 'lazy', alt: '' }}
-            </button>
-          {%- endif -%}
-        {%- endfor -%}
-
-        {%- comment -%}
-          Worn photos: Worn photo entries (Content › Metaobjects, type worn_photo) that list this product.
-          Photoshoot ones first, then community ones. Each has its own caption: "Spotted in <place> – <event>"
-          (community) and "Size worn: <size>".
-        {%- endcomment -%}
+      {%- comment -%}
+        Worn photos: photoshoot Worn photo entries (Content › Metaobjects, type worn_photo) that list this product,
+        each with its caption ("Size worn: <size>"). Community entries are for the home page strip only.
+        Built first so a worn photo that is also one of the product's own photos (it's the card's hover photo)
+        shows once, as the worn thumbnail with its caption.
+      {%- endcomment -%}
+      {%- liquid
+        assign worn_ids = ','
+        assign worn_label = 'Show photo of it being worn'
+      -%}
+      {%- capture worn_thumbs -%}
         {%- comment -%} Paginated by 250: an unpaginated loop over metaobject values stops at 50 entries. {%- endcomment -%}
         {%- paginate shop.metaobjects.worn_photo.values by 250 -%}
-        {%- for pass in (1..2) -%}
           {%- for entry in shop.metaobjects.worn_photo.values -%}
             {%- liquid
-              assign is_shoot = false
-              if entry.source.value == 'Photoshoot'
-                assign is_shoot = true
-              endif
-              if pass == 1 and is_shoot == false
-                continue
-              endif
-              if pass == 2 and is_shoot
+              if entry.source.value != 'Photoshoot' or entry.photo.value == blank
                 continue
               endif
               assign worn_handles = entry.products.value | map: 'handle'
-              unless worn_handles contains product.handle and entry.photo.value != blank
+              unless worn_handles contains product.handle
                 continue
               endunless
               assign worn_count = worn_count | plus: 1
+              assign worn_ids = worn_ids | append: entry.photo.value.id | append: ','
               assign caption = ''
-              if is_shoot == false and entry.place.value != blank
-                assign caption = section.settings.spotted_label | append: ' ' | append: entry.place.value
-                if entry.event.value != blank
-                  assign caption = caption | append: ' – ' | append: entry.event.value
-                endif
-              endif
               if entry.size_worn.value != blank
-                if caption != ''
-                  assign caption = caption | append: ' · '
-                endif
-                assign caption = caption | append: section.settings.size_label | append: ' ' | append: entry.size_worn.value
-              endif
-              assign label = 'Show photo of it being worn'
-              if is_shoot == false
-                assign label = 'Show community photo'
-                if entry.place.value != blank
-                  assign label = label | append: ' from ' | append: entry.place.value
-                endif
+                assign caption = section.settings.size_label | append: ' ' | append: entry.size_worn.value
               endif
             -%}
             <button
               type="button"
               class="ohf-pdp__thumb ohf-pdp__thumb--worn"
-              aria-label="{{ label | escape }}"
+              aria-label="{{ worn_label }}"
               data-worn
               data-src="{{ entry.photo.value | image_url: width: 1600 }}"
+              data-srcset="{{ entry.photo.value | image_url: width: 500 }} 500w, {{ entry.photo.value | image_url: width: 800 }} 800w, {{ entry.photo.value | image_url: width: 1100 }} 1100w, {{ entry.photo.value | image_url: width: 1600 }} 1600w"
               data-full="{{ entry.photo.value | image_url: width: 2400 }}"
               data-alt="{{ entry.description.value | default: entry.photo.value.alt | escape }}"
               data-caption="{{ caption | escape }}"
@@ -167,8 +131,34 @@
               {{ entry.photo.value | image_url: width: 200 | image_tag: width: 96, height: 96, loading: 'lazy', alt: '' }}
             </button>
           {%- endfor -%}
-        {%- endfor -%}
         {%- endpaginate -%}
+      {%- endcapture -%}
+
+      <div class="ohf-pdp__thumbs" role="group" aria-label="Product photos" data-gallery-thumbs>
+        {%- for media in product.media -%}
+          {%- liquid
+            assign media_key = ',' | append: media.id | append: ','
+            if media.media_type != 'image' or worn_ids contains media_key
+              continue
+            endif
+          -%}
+          <button
+            type="button"
+            class="ohf-pdp__thumb{% if media.id == first.id %} is-current{% endif %}"
+            aria-label="Show photo {{ forloop.index }}{% if media.alt != blank %}: {{ media.alt | escape }}{% endif %}"
+            {% if media.id == first.id %}
+              aria-current="true"
+            {% endif %}
+            data-media-id="{{ media.id }}"
+            data-src="{{ media | image_url: width: 1600 }}"
+            data-srcset="{{ media | image_url: width: 500 }} 500w, {{ media | image_url: width: 800 }} 800w, {{ media | image_url: width: 1100 }} 1100w, {{ media | image_url: width: 1600 }} 1600w"
+            data-full="{{ media | image_url: width: 2400 }}"
+            data-alt="{{ media.alt | escape }}"
+          >
+            {{ media | image_url: width: 200 | image_tag: width: 96, height: 96, loading: 'lazy', alt: '' }}
+          </button>
+        {%- endfor -%}
+        {{- worn_thumbs -}}
       </div>
       <div class="ohf-pdp__dots" data-thumb-dots hidden></div>
       {%- if worn_count > 0 -%}
@@ -537,13 +527,7 @@
     },
     {
       "type": "paragraph",
-      "content": "Photos of people wearing the product come from Worn photo entries (Content › Metaobjects) that list it. Each photo's caption is built from its place, event and size worn."
-    },
-    {
-      "type": "text",
-      "id": "spotted_label",
-      "label": "Before the place (community photos)",
-      "default": "Spotted in"
+      "content": "Photos of people wearing the product come from Worn photo entries (Content › Metaobjects) with Source = Photoshoot that list it. Each photo's caption is its size worn. Community entries show only in the home page's community strip."
     },
     {
       "type": "text",
