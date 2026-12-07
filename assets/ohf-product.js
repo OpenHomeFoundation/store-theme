@@ -208,11 +208,14 @@ if (!customElements.get('ohf-product')) {
           img.alt = t.dataset.alt || '';
           img.classList.toggle('is-worn', t.hasAttribute('data-worn'));
           frame?.classList.remove('is-loading');
-          // The selected worn photo's own caption (size worn)
-          const cap = this.querySelector('[data-worn-caption]');
-          if (cap) {
-            cap.textContent = t.dataset.caption || '';
-            cap.hidden = !cap.textContent;
+          // Note under the thumbnails: "Worn in real life. Size worn: M." for a worn photo, else the default note
+          const note = this.querySelector('[data-worn-caption]');
+          if (note) {
+            note.textContent = t.hasAttribute('data-worn')
+              ? [note.dataset.wornLabel, t.dataset.size ? `${note.dataset.sizeLabel} ${t.dataset.size}.` : '']
+                  .join(' ')
+                  .trim()
+              : note.dataset.default;
           }
         };
         next.decode().then(apply, apply);
@@ -266,6 +269,7 @@ if (!customElements.get('ohf-product')) {
         const img = dlg.querySelector('[data-viewer-img]');
         const stage = dlg.querySelector('[data-viewer-stage]');
         let index = 0;
+        let viewerToken = 0;
         let scale = 1;
         let x = 0;
         let y = 0;
@@ -311,10 +315,28 @@ if (!customElements.get('ohf-product')) {
           x = 0;
           y = 0;
           apply();
-          img.src = t.dataset.full || t.dataset.src;
-          img.alt = t.dataset.alt || '';
-          dlg.querySelector('[data-viewer-count]').textContent = `${index + 1} / ${thumbs.length}`;
-          dlg.querySelector('[data-viewer-caption]').textContent = t.dataset.caption || t.dataset.alt || '';
+          // Never a blank viewer while the big file downloads: opening on the photo already on the page shows
+          // that copy at once; otherwise the previous photo stays (dimmed) until the next is decoded. The full-size
+          // file replaces it when ready. A later arrow press wins over an older load.
+          const token = (viewerToken += 1);
+          const full = t.dataset.full || t.dataset.src;
+          const show = (src) => {
+            if (token !== viewerToken) return;
+            img.src = src;
+            img.alt = t.dataset.alt || '';
+            dlg.querySelector('[data-viewer-count]').textContent = `${index + 1} / ${thumbs.length}`;
+            dlg.querySelector('[data-viewer-caption]').textContent = t.dataset.caption || t.dataset.alt || '';
+            img.classList.remove('is-loading');
+          };
+          const onPage = index === this.currentIndex() && this.mainImg?.complete && this.mainImg.currentSrc;
+          if (onPage) show(this.mainImg.currentSrc);
+          else img.classList.add('is-loading');
+          const next = new Image();
+          next.src = full;
+          next.decode().then(
+            () => show(full),
+            () => show(full)
+          );
           const single = thumbs.length < 2;
           dlg.querySelector('[data-viewer-prev]').hidden = single;
           dlg.querySelector('[data-viewer-next]').hidden = single;

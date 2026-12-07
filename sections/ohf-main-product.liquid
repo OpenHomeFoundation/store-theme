@@ -112,9 +112,20 @@
               endunless
               assign worn_count = worn_count | plus: 1
               assign worn_ids = worn_ids | append: entry.photo.value.id | append: ','
-              assign caption = ''
+              comment
+                Viewer caption, as in the concept: the photo's description, then the size worn
+                ("Someone in a beanie. Size worn: M.")
+              endcomment
+              assign worn_alt = entry.description.value | default: entry.photo.value.alt | strip
+              assign caption = worn_alt
+              if caption != blank
+                assign last = caption | slice: -1
+                if last != '.' and last != '!' and last != '?'
+                  assign caption = caption | append: '.'
+                endif
+              endif
               if entry.size_worn.value != blank
-                assign caption = section.settings.size_label | append: ' ' | append: entry.size_worn.value
+                assign caption = caption | append: ' ' | append: section.settings.size_label | append: ' ' | append: entry.size_worn.value | append: '.' | strip
               endif
             -%}
             <button
@@ -125,8 +136,9 @@
               data-src="{{ entry.photo.value | image_url: width: 1600 }}"
               data-srcset="{{ entry.photo.value | image_url: width: 500 }} 500w, {{ entry.photo.value | image_url: width: 800 }} 800w, {{ entry.photo.value | image_url: width: 1100 }} 1100w, {{ entry.photo.value | image_url: width: 1600 }} 1600w"
               data-full="{{ entry.photo.value | image_url: width: 2400 }}"
-              data-alt="{{ entry.description.value | default: entry.photo.value.alt | escape }}"
+              data-alt="{{ worn_alt | escape }}"
               data-caption="{{ caption | escape }}"
+              data-size="{{ entry.size_worn.value | escape }}"
             >
               {{ entry.photo.value | image_url: width: 200 | image_tag: width: 96, height: 96, loading: 'lazy', alt: '' }}
             </button>
@@ -162,8 +174,26 @@
       </div>
       <div class="ohf-pdp__dots" data-thumb-dots hidden></div>
       {%- if worn_count > 0 -%}
-        {%- comment -%} The selected worn photo's caption (assets/ohf-product.js fills it in) {%- endcomment -%}
-        <p class="ohf-pdp__worn-note" data-worn-caption aria-live="polite" hidden></p>
+        {%- comment -%}
+          Note under the thumbnails, as in the concept: "Last photo: worn in real life." while a product photo shows,
+          "Worn in real life. Size worn: M." while a worn photo shows (assets/ohf-product.js swaps the text).
+        {%- endcomment -%}
+        {%- liquid
+          assign worn_note = section.settings.worn_note
+          if worn_count > 1
+            assign worn_note = section.settings.worn_note_many
+          endif
+        -%}
+        <p
+          class="ohf-pdp__worn-note"
+          data-worn-caption
+          data-default="{{ worn_note | escape }}"
+          data-worn-label="{{ section.settings.worn_label | escape }}"
+          data-size-label="{{ section.settings.size_label | escape }}"
+          aria-live="polite"
+        >
+          {{ worn_note | escape }}
+        </p>
       {%- endif -%}
     </div>
 
@@ -527,13 +557,32 @@
     },
     {
       "type": "paragraph",
-      "content": "Photos of people wearing the product come from Worn photo entries (Content › Metaobjects) with Source = Photoshoot that list it. Each photo's caption is its size worn. Community entries show only in the home page's community strip."
+      "content": "Photos of people wearing the product come from Worn photo entries (Content › Metaobjects) with Source = Photoshoot that list it. Under the photos, a short note says the last photos are worn in real life; in the full-screen viewer, each worn photo's caption is its description and size worn. Community entries show only in the home page's community strip."
     },
     {
       "type": "text",
       "id": "size_label",
       "label": "Before the size worn",
       "default": "Size worn:"
+    },
+    {
+      "type": "text",
+      "id": "worn_note",
+      "label": "Note under the photos (one worn photo)",
+      "default": "Last photo: worn in real life."
+    },
+    {
+      "type": "text",
+      "id": "worn_note_many",
+      "label": "Note under the photos (several worn photos)",
+      "default": "Last photos: worn in real life."
+    },
+    {
+      "type": "text",
+      "id": "worn_label",
+      "label": "Note while a worn photo shows",
+      "info": "The size worn follows, when the photo has one.",
+      "default": "Worn in real life."
     }
   ]
 }
