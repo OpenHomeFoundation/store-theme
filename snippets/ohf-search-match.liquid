@@ -1,0 +1,68 @@
+{%- comment -%}
+  Exact-match test for search results (redesign 2026). Shopify's search also returns products it thinks are
+  related by meaning (searching "esphome" brings back the Home Assistant and Music Assistant tees), which look
+  like real matches. The search dropdown and the results page use this to show only real matches when there are
+  any, and fall back to Shopify's full list when there are none (so typos and loose words still find something).
+
+  A product matches when every word of the search appears in its title, tags, product type or the category name
+  shown on its card (so "sweatshirts" finds hoodies). A trailing "s" is ignored ("hoodies" finds "Hoodie"), and
+  "tee" counts as "t-shirt". Pages
+  and articles match on their title. Vendor and description aren't searched: every product's vendor is Open Home
+  Foundation, and descriptions mention other projects ("also available in ESPHome").
+
+  Accepts:
+  - item: {Object} a product, page or article (required)
+  - terms: {String} the search terms (required)
+
+  Outputs the item's id followed by a comma when it matches, nothing otherwise.
+{%- endcomment -%}
+{%- liquid
+  assign words = terms | downcase | replace: '"', ' ' | replace: ',', ' ' | replace: '·', ' ' | strip | split: ' '
+  if item.variants
+    assign category = ''
+    capture category
+      render 'ohf-product-meta', product: item
+    endcapture
+    assign haystack = item.title | append: ' ' | append: item.type | append: ' ' | append: category | strip_html
+    assign tag_text = item.tags | join: ' '
+    assign haystack = haystack | append: ' ' | append: tag_text | downcase
+  else
+    assign haystack = item.title | downcase
+  endif
+
+  assign all_found = false
+  if words.size > 0
+    assign all_found = true
+  endif
+  for word in words
+    if word == blank
+      continue
+    endif
+    # A few everyday words for what the store calls something else
+    case word
+      when 'tee', 'tees', 'tshirt', 'tshirts'
+        assign w = 't-shirt'
+      when 'hoody', 'hoodys'
+        assign w = 'hoodie'
+      else
+        assign w = word
+    endcase
+    if haystack contains w
+      continue
+    endif
+    assign stem = w
+    assign last = w | slice: -1
+    if last == 's' and w.size > 3
+      assign stem_size = w.size | minus: 1
+      assign stem = w | slice: 0, stem_size
+    endif
+    unless haystack contains stem
+      assign all_found = false
+      break
+    endunless
+  endfor
+
+  if all_found
+    echo item.id | append: ','
+  endif
+-%}

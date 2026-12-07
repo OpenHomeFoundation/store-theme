@@ -11,6 +11,23 @@
   if search.performed and search.terms != blank
     assign has_terms = true
   endif
+
+  # Show only results that really match the search when there are any (snippets/ohf-search-match), not the
+  # products Shopify adds because it thinks they're related. With no real match, Shopify's full list is shown,
+  # paged as usual. Real matches are taken from the first 50 results (the whole catalogue today) and shown on one page.
+  assign exact_ids = ''
+  assign results_total = search.results_count
+  if has_terms
+    capture exact
+      for item in search.results limit: 50
+        render 'ohf-search-match', item: item, terms: search.terms
+      endfor
+    endcapture
+    assign exact_ids = exact | strip | split: ','
+    if exact_ids.size > 0
+      assign results_total = exact_ids.size
+    endif
+  endif
 -%}
 {{ 'ohf-shop.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'ohf-shop.js' | asset_url }}" defer="defer"></script>
@@ -21,7 +38,7 @@
       <p class="ohf-shop__kicker">{{ section.settings.kicker | escape }}</p>
       <h1 id="OhfResultsTitle-{{ section.id }}" class="ohf-shop__lede">
         {%- if has_terms -%}
-          {{ 'templates.search.results_with_count_and_term' | t: terms: search.terms, count: search.results_count }}
+          {{ 'templates.search.results_with_count_and_term' | t: terms: search.terms, count: results_total }}
         {%- else -%}
           {{ section.settings.heading | escape }}
         {%- endif -%}
@@ -50,10 +67,10 @@
 
   <div class="ohf-wrap">
     {%- if has_terms -%}
-      {%- if search.results_count > 0 -%}
+      {%- if results_total > 0 -%}
         <div class="ohf-shop__bar">
           <p class="ohf-results__count" role="status">
-            {{ 'templates.search.results_with_count' | t: count: search.results_count }}
+            {{ 'templates.search.results_with_count' | t: count: results_total }}
           </p>
           {%- if search.sort_options.size > 1 -%}
             <label class="ohf-shop__sort">
@@ -69,10 +86,12 @@
           {%- endif -%}
         </div>
 
-        {%- paginate search.results by section.settings.per_page -%}
-          <h2 class="visually-hidden">{{ 'templates.search.title' | t }}</h2>
+        <h2 class="visually-hidden">{{ 'templates.search.title' | t }}</h2>
+        {%- if exact_ids.size > 0 -%}
           <ul class="ohf-shop__grid" role="list">
-            {%- for item in search.results -%}
+            {%- for item in search.results limit: 50 -%}
+              {%- assign item_id = item.id | append: '' -%}
+              {%- unless exact_ids contains item_id -%}{%- continue -%}{%- endunless -%}
               {%- case item.object_type -%}
                 {%- when 'product' -%}
                   <li class="ohf-shop__tile">
@@ -109,27 +128,68 @@
               {%- endcase -%}
             {%- endfor -%}
           </ul>
-
-          {%- if paginate.pages > 1 -%}
-            <nav class="ohf-shop__pages" aria-label="{{ 'general.pagination.label' | t }}">
-              {%- if paginate.previous -%}
-                <a class="ohf-shop__page" href="{{ paginate.previous.url }}" aria-label="{{ 'general.pagination.previous' | t }}">←</a>
-              {%- endif -%}
-              {%- for part in paginate.parts -%}
-                {%- if part.is_link -%}
-                  <a class="ohf-shop__page" href="{{ part.url }}">{{ part.title }}</a>
-                {%- elsif part.title == paginate.current_page -%}
-                  <span class="ohf-shop__page" aria-current="page">{{ part.title }}</span>
-                {%- else -%}
-                  <span class="ohf-shop__page ohf-shop__page--gap">{{ part.title }}</span>
-                {%- endif -%}
+        {%- else -%}
+          {%- paginate search.results by section.settings.per_page -%}
+            <ul class="ohf-shop__grid" role="list">
+              {%- for item in search.results -%}
+                {%- case item.object_type -%}
+                  {%- when 'product' -%}
+                    <li class="ohf-shop__tile">
+                      {%- render 'card-product',
+                        card_product: item,
+                        show_secondary_image: true,
+                        lazy_load: true,
+                        quick_add: 'none',
+                        section_id: section.id,
+                        skip_styles: true
+                      -%}
+                    </li>
+                  {%- when 'article' or 'page' -%}
+                    <li class="ohf-shop__tile">
+                      <a class="ohf-results__text" href="{{ item.url }}">
+                        <span class="ohf-results__type">
+                          {%- if item.object_type == 'article' -%}
+                            {{ item.blog.title | escape }}
+                          {%- else -%}
+                            {{ 'templates.search.page' | t }}
+                          {%- endif -%}
+                        </span>
+                        <span class="ohf-results__title">{{ item.title | escape }}</span>
+                        {%- assign excerpt = item.excerpt_or_content | default: item.content | strip_html | truncatewords: 26 -%}
+                        {%- if excerpt != blank -%}
+                          <span class="ohf-results__excerpt">{{ excerpt }}</span>
+                        {%- endif -%}
+                        <span class="ohf-results__more">
+                          {{- section.settings.read_label | escape -}}
+                          {% render 'ohf-icon', icon: 'arrow-right', size: 18 -%}
+                        </span>
+                      </a>
+                    </li>
+                {%- endcase -%}
               {%- endfor -%}
-              {%- if paginate.next -%}
-                <a class="ohf-shop__page" href="{{ paginate.next.url }}" aria-label="{{ 'general.pagination.next' | t }}">→</a>
-              {%- endif -%}
-            </nav>
-          {%- endif -%}
-        {%- endpaginate -%}
+            </ul>
+
+            {%- if paginate.pages > 1 -%}
+              <nav class="ohf-shop__pages" aria-label="{{ 'general.pagination.label' | t }}">
+                {%- if paginate.previous -%}
+                  <a class="ohf-shop__page" href="{{ paginate.previous.url }}" aria-label="{{ 'general.pagination.previous' | t }}">←</a>
+                {%- endif -%}
+                {%- for part in paginate.parts -%}
+                  {%- if part.is_link -%}
+                    <a class="ohf-shop__page" href="{{ part.url }}">{{ part.title }}</a>
+                  {%- elsif part.title == paginate.current_page -%}
+                    <span class="ohf-shop__page" aria-current="page">{{ part.title }}</span>
+                  {%- else -%}
+                    <span class="ohf-shop__page ohf-shop__page--gap">{{ part.title }}</span>
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- if paginate.next -%}
+                  <a class="ohf-shop__page" href="{{ paginate.next.url }}" aria-label="{{ 'general.pagination.next' | t }}">→</a>
+                {%- endif -%}
+              </nav>
+            {%- endif -%}
+          {%- endpaginate -%}
+        {%- endif -%}
       {%- else -%}
         <div class="ohf-shop__empty" role="status">
           <p>{{ 'templates.search.no_results' | t: terms: search.terms }}</p>
