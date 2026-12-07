@@ -188,16 +188,34 @@ if (!customElements.get('ohf-product')) {
         if (!t || !this.mainImg) return;
         thumbs.forEach((x) => x.removeAttribute('aria-current'));
         t.setAttribute('aria-current', 'true');
-        this.mainImg.removeAttribute('srcset');
-        this.mainImg.src = t.dataset.src;
-        this.mainImg.alt = t.dataset.alt || '';
-        this.mainImg.classList.toggle('is-worn', t.hasAttribute('data-worn'));
-        // The selected worn photo's own caption (place, event, size worn)
-        const cap = this.querySelector('[data-worn-caption]');
-        if (cap) {
-          cap.textContent = t.dataset.caption || '';
-          cap.hidden = !cap.textContent;
-        }
+
+        // Load the new photo off-screen and swap only once it's decoded, so the frame never goes blank while
+        // it downloads. The current photo stays (dimmed after a moment, via .is-loading) until then.
+        // A later click wins: an older photo that finishes loading afterwards is ignored.
+        const token = (this.swapToken = (this.swapToken || 0) + 1);
+        const img = this.mainImg;
+        const frame = img.closest('.ohf-pdp__frame');
+        const next = new Image();
+        next.sizes = img.sizes;
+        if (t.dataset.srcset) next.srcset = t.dataset.srcset;
+        next.src = t.dataset.src;
+        frame?.classList.add('is-loading');
+        const apply = () => {
+          if (token !== this.swapToken) return;
+          if (t.dataset.srcset) img.srcset = t.dataset.srcset;
+          else img.removeAttribute('srcset');
+          img.src = t.dataset.src;
+          img.alt = t.dataset.alt || '';
+          img.classList.toggle('is-worn', t.hasAttribute('data-worn'));
+          frame?.classList.remove('is-loading');
+          // The selected worn photo's own caption (size worn)
+          const cap = this.querySelector('[data-worn-caption]');
+          if (cap) {
+            cap.textContent = t.dataset.caption || '';
+            cap.hidden = !cap.textContent;
+          }
+        };
+        next.decode().then(apply, apply);
         t.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: this.reduce.matches ? 'auto' : 'smooth' });
       }
 

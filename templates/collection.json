@@ -99,7 +99,7 @@
             "tag": "Open Home Foundation",
             "break_before": true,
             "intro_heading": "Wear the foundation",
-            "intro_text": "Merch from the non-profit behind Home Assistant, ESPHome, Music Assistant, and more. Every purchase supports privacy, choice, and sustainability in the smart home."
+            "intro_text": "Merch from the non-profit behind Home Assistant, ESPHome, Music Assistant, and more. Every purchase supports privacy, choice, and sustainability for smart homes."
           }
         },
         "pill_8": {
@@ -128,6 +128,7 @@
         "pill_10": {
           "type": "pill",
           "settings": {
+            "intro_image": "shopify://shop_images/shop-intro-music-assistant.jpg",
             "label": "Music Assistant",
             "collection": "music-assistant",
             "tag": "Music Assistant",
@@ -151,7 +152,8 @@
       ],
       "settings": {
         "all_kicker": "Shop all",
-        "heading": "Hoodies, tees, and stickers with opinions.",
+        "heading": "Fly your foundation flag",
+        "image": "shopify://shop_images/shop-intro-default-ohf00048.jpg",
         "text": "Fiercely private, local by default, and open by design. Wear our principles loud and proud.",
         "show_all": true,
         "all_label": "All",

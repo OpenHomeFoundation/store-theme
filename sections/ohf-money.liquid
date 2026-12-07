@@ -55,6 +55,11 @@
                 endif
                 assign share = pct | times: 1.0 | divided_by: total
                 assign len = share | times: circ
+                comment
+                  Each segment is drawn 4 units (about 4px) short, so a gap of background separates it from the next:
+                  easier to tell segments apart for people with low vision (Clelia's review, 7 Dec).
+                endcomment
+                assign draw = len | minus: 4 | at_least: 0.5
                 assign off = offset | times: -1
                 assign offset = offset | plus: len
                 if k == key_seg
@@ -67,7 +72,7 @@
                 cx="120"
                 cy="120"
                 r="100"
-                style="--c: {{ block.settings.color }};{% if block.settings.color.lightness < 25 %} --c-dark: var(--ohf-light-grey);{% endif %} --len: {{ len }}; --off: {{ off }}; --C: {{ circ }}; --i: {{ forloop.index0 }};"
+                style="--c: {{ block.settings.color }};{% if block.settings.color.lightness < 25 %} --c-dark: var(--ohf-light-grey);{% endif %} --len: {{ draw }}; --off: {{ off }}; --C: {{ circ }}; --i: {{ forloop.index0 }};"
                 data-seg="{{ forloop.index0 }}"
               />
             {%- endfor -%}
