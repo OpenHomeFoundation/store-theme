@@ -104,7 +104,7 @@
         "color_scheme": "scheme-1",
         "image_ratio": "square",
         "image_shape": "default",
-        "show_secondary_image": true,
+        "show_secondary_image": false,
         "show_vendor": false,
         "show_rating": false,
         "padding_top": 36,
@@ -120,7 +120,7 @@
             "label": "Manufacturing",
             "key": "manufacturing",
             "percentage": 27,
-            "color": "#5A6675"
+            "color": "#5a6675"
           }
         },
         "segment_logistics": {
@@ -129,7 +129,7 @@
             "label": "Warehousing & Logistics",
             "key": "logistics",
             "percentage": 15,
-            "color": "#09293B"
+            "color": "#09293b"
           }
         },
         "segment_operational": {
@@ -138,7 +138,7 @@
             "label": "Operational costs",
             "key": "operational",
             "percentage": 6,
-            "color": "#A2AAB6"
+            "color": "#a2aab6"
           }
         },
         "segment_vat": {
@@ -147,7 +147,7 @@
             "label": "VAT (country dependant)",
             "key": "vat",
             "percentage": 22,
-            "color": "#7A8594"
+            "color": "#7a8594"
           }
         },
         "segment_contribution": {
@@ -156,7 +156,7 @@
             "label": "Contribution to the Open Home Foundation",
             "key": "contribution",
             "percentage": 30,
-            "color": "#18BCF2"
+            "color": "#18bcf2"
           }
         }
       },
