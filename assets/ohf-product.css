@@ -663,6 +663,12 @@
   cursor: zoom-in;
 }
 
+/* The previous photo, dimmed, while the next one downloads (assets/ohf-product.js) */
+.ohf-lb__img.is-loading {
+  opacity: 0.55;
+  transition: opacity 0.2s var(--ease) 0.15s;
+}
+
 .ohf-lb.is-zoomed .ohf-lb__img {
   cursor: grab;
   transition: none;
