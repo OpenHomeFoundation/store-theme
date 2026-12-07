@@ -2,8 +2,10 @@
   OHF 404 page (redesign 2026): a big "404", a heading, a line of text, a search field and a Shop all button.
   Keeps the Plausible "404" event from the old page (with the missing path), so broken links still show up in
   the analytics dashboard.
-  Sticker pile (v1): moving the mouse drops the real OHF stickers (as in the Join section), but here they stay
-  and pile up around the content, never on it. Taps drop one on touch screens. Script: assets/ohf-sticker-pile.js.
+  Sticker pile: moving the mouse drops the real OHF stickers (as in the Join section), but here they stay and
+  pile up around the content, never on it. Taps drop one on touch screens. After a few, a small toolbar appears:
+  Edit stickers (stops new ones; click a sticker to move it, turn and resize it with its corner handle, or remove
+  it with × or Delete) and Clear all. Script: assets/ohf-sticker-pile.js.
 {%- endcomment -%}
 {{ 'ohf-page.css' | asset_url | stylesheet_tag }}
 
@@ -42,7 +44,20 @@
     </a>
   </div>
   {%- if section.settings.show_stickers -%}
-    {%- render 'ohf-sticker-designs', class: 'ohf-pst' -%}
+    <div class="ohf-404__tools" role="toolbar" aria-label="{{ section.settings.tools_label | escape }}" data-pile-tools hidden>
+      <button
+        type="button"
+        class="ohf-404__tool"
+        aria-pressed="false"
+        data-pile-edit
+        data-label-edit="{{ section.settings.edit_label | escape }}"
+        data-label-done="{{ section.settings.done_label | escape }}"
+      >
+        {{- section.settings.edit_label | escape -}}
+      </button>
+      <button type="button" class="ohf-404__tool" data-pile-clear>{{ section.settings.clear_label | escape }}</button>
+    </div>
+    {%- render 'ohf-sticker-designs', class: 'ohf-pst__img' -%}
   {%- endif -%}
 </ohf-sticker-pile>
 
@@ -67,31 +82,146 @@
     z-index: 1;
     pointer-events: none;
   }
+  /* Each sticker is a wrapper (position, turn, size) around its image (which does the slap-down) */
   .ohf-404__pile .ohf-pst {
     position: absolute;
-    width: calc(var(--w, 140px) * 0.68);
-    height: auto;
     translate: -50% -50%;
     rotate: var(--r, 0deg);
+    scale: var(--s, 1);
     user-select: none;
+    touch-action: none;
+  }
+  .ohf-404__pile .ohf-pst__img {
+    display: block;
+    width: calc(var(--w, 140px) * 0.68);
+    height: auto;
+    pointer-events: none;
     animation: ohf-pst-slap 0.45s cubic-bezier(0.3, 1.35, 0.5, 1) both;
   }
   @keyframes ohf-pst-slap {
     0% {
       scale: 1.35;
       opacity: 0;
-      rotate: calc(var(--r, 0deg) - 8deg);
+      rotate: -8deg;
     }
     40% {
       opacity: 1;
     }
     to {
       scale: 1;
-      rotate: var(--r, 0deg);
+      rotate: 0deg;
+    }
+  }
+
+  /* Edit mode: stickers can be picked up; the content lets clicks through to stickers beside it */
+  .ohf-404.is-editing .ohf-404__pile {
+    z-index: 3;
+  }
+  .ohf-404.is-editing > .ohf-wrap {
+    opacity: 0.35;
+    transition: opacity var(--dur-ui) var(--ease);
+  }
+  .ohf-404.is-editing .ohf-pst {
+    pointer-events: auto;
+    cursor: grab;
+  }
+  .ohf-404.is-editing .ohf-pst.is-dragging {
+    cursor: grabbing;
+  }
+  .ohf-pst.is-selected {
+    outline: calc(2px / var(--s, 1)) dashed var(--ohf-light-blue);
+    outline-offset: calc(6px / var(--s, 1));
+  }
+  .ohf-pst__del,
+  .ohf-pst__handle {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--ohf-dark-blue);
+    color: #fff;
+    scale: calc(1 / var(--s, 1));
+    touch-action: none;
+  }
+  .ohf-pst__del {
+    top: -22px;
+    left: -22px;
+    cursor: pointer;
+    font: 600 2rem/1 var(--font-body-family);
+  }
+  .ohf-pst__handle {
+    right: -22px;
+    bottom: -22px;
+    background: var(--ohf-light-blue);
+    cursor: nwse-resize;
+  }
+  .ohf-pst__handle::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--ohf-dark-blue);
+    border-radius: 50%;
+    border-top-color: transparent;
+  }
+
+  /* Toolbar, bottom centre */
+  .ohf-404__tools {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    z-index: 4;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--ohf-dark-blue);
+    box-shadow: 0 6px 24px rgb(9 32 46 / 0.18);
+    translate: -50% 0;
+    animation: ohf-tools-in 0.3s var(--ease) both;
+  }
+  .ohf-404__tools[hidden] {
+    display: none;
+  }
+  .ohf-404__tool {
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ohf-light-grey);
+    font: 600 1.4rem/1 var(--font-heading-family);
+    cursor: pointer;
+  }
+  .ohf-404__tool:hover,
+  .ohf-404__tool[aria-pressed='true'] {
+    background: rgb(255 255 255 / 0.14);
+  }
+  .ohf-404__tool:focus-visible {
+    outline: 3px solid var(--ohf-light-blue);
+    outline-offset: 1px;
+  }
+  :root[data-lights='off'] .ohf-404__tools {
+    background: var(--ohf-light-grey);
+  }
+  :root[data-lights='off'] .ohf-404__tool {
+    color: var(--ohf-dark-blue);
+  }
+  :root[data-lights='off'] .ohf-404__tool:hover,
+  :root[data-lights='off'] .ohf-404__tool[aria-pressed='true'] {
+    background: rgb(9 32 46 / 0.1);
+  }
+  @keyframes ohf-tools-in {
+    from {
+      opacity: 0;
+      translate: -50% 12px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ohf-404__pile .ohf-pst {
+    .ohf-404__pile .ohf-pst__img,
+    .ohf-404__tools {
       animation: none;
     }
   }
@@ -168,6 +298,30 @@
       "default": true,
       "label": "Sticker pile",
       "info": "Moving the mouse drops OHF stickers that stay and pile up around the content."
+    },
+    {
+      "type": "text",
+      "id": "edit_label",
+      "default": "Edit stickers",
+      "label": "Edit button"
+    },
+    {
+      "type": "text",
+      "id": "done_label",
+      "default": "Done",
+      "label": "Done button"
+    },
+    {
+      "type": "text",
+      "id": "clear_label",
+      "default": "Clear all",
+      "label": "Clear button"
+    },
+    {
+      "type": "text",
+      "id": "tools_label",
+      "default": "Stickers",
+      "label": "Toolbar name for screen readers"
     },
     {
       "type": "text",
