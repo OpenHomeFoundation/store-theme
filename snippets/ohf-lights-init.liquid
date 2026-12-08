@@ -1,6 +1,8 @@
 {%- comment -%}
   "Lights off" (dark mode), applied before first paint so a returning visitor never sees a light flash.
-  The choice is kept in this browser only (localStorage "ohf-lights"); nothing is sent anywhere.
+  Until the visitor uses the switch, it follows the device's light/dark setting (prefers-color-scheme).
+  Once they use it, their choice is kept in this browser only (localStorage "ohf-lights") and wins over the
+  device setting; nothing is sent anywhere.
   Toggled by any [data-lights-toggle] button (see assets/ohf-lights.js).
   Also marks the page as having scripts for the entrance animations (.ohf-motion).
 {%- endcomment -%}
@@ -9,7 +11,9 @@
     var root = document.documentElement;
     root.classList.add('ohf-motion');
     try {
-      if (localStorage.getItem('ohf-lights') === 'off') root.setAttribute('data-lights', 'off');
+      var saved = localStorage.getItem('ohf-lights');
     } catch (e) {}
+    var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (saved === 'off' || (!saved && dark)) root.setAttribute('data-lights', 'off');
   })();
 </script>
