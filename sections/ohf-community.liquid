@@ -12,7 +12,8 @@
     hidden from screen readers). Reduced motion: no drift and no clone; it's a normal scrolling row.
   - Mouse: hovering a print straightens it, shows its caption and the product card for the pin nearest the pointer.
     Touch and keyboard: tap/press a pin to open its card.
-  - Pause button (under the text): shown only while the strip drifts (mouse screens, motion allowed). It stops the
+  - Pause button (bottom right of the photos, first in the tab order): shown only while the strip drifts (mouse
+    screens, motion allowed), and only visible while the strip is hovered or focused, or while paused. It stops the
     drift until pressed again. The drift also pauses while keyboard focus is inside the strip.
   - Touch screens (no fine pointer): no drift and no clone. It's a swipe row that snaps one print at a time, each
     about 85% of the screen wide on phones, with the caption always shown and the pins kept above the caption band.
@@ -51,76 +52,80 @@
         {%- endif -%}
         <h2 id="OhfCommunityTitle-{{ section.id }}" class="ohf-title">{{ section.settings.heading | escape }}</h2>
       </div>
-      <div class="ohf-community__aside">
-        {%- if section.settings.text != blank -%}
-          <p class="ohf-community__text">{{ section.settings.text | escape }}</p>
-        {%- endif -%}
-        {%- comment -%} Shown by the script only while the strip drifts {%- endcomment -%}
-        <button
-          type="button"
-          class="ohf-strip-toggle"
-          aria-controls="OhfStrip-{{ section.id }}"
-          data-strip-toggle
-          data-label-pause="{{ section.settings.pause_label | escape }}"
-          data-label-play="{{ section.settings.play_label | escape }}"
-          hidden
-        >
-          <span class="ohf-strip-toggle__icon" data-strip-toggle-pause>{% render 'ohf-icon', icon: 'pause', size: 18 %}</span>
-          <span class="ohf-strip-toggle__icon" data-strip-toggle-play hidden>{% render 'ohf-icon', icon: 'play', size: 18 %}</span>
-          <span data-strip-toggle-text>{{ section.settings.pause_label | escape }}</span>
-        </button>
-      </div>
+      {%- if section.settings.text != blank -%}
+        <p class="ohf-community__text">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
     </div>
 
-    <ohf-strip id="OhfStrip-{{ section.id }}" class="ohf-strip" role="region" aria-label="{{ section.settings.heading | escape }}: photos">
-      <div class="ohf-strip__track" data-strip-track>
-        <div class="ohf-strip__set" data-strip-set>
-          {%- for entry in entries -%}
-            {%- liquid
-              if shown >= max_photos
-                break
-              endif
-              assign show = true
-              if entry.photo.value == blank
-                assign show = false
-              elsif picked == blank and entry.source.value == 'Photoshoot'
-                assign show = false
-              endif
-            -%}
-            {%- if show -%}
-              {%- assign shown = shown | plus: 1 -%}
-              {%- comment -%} The full product list as stored (raw IDs), including products not sold in this market {%- endcomment -%}
-              {%- capture products_raw -%}{{ entry.products }}{%- endcapture -%}
-              {%- render 'ohf-polaroid',
-                image: entry.photo.value,
-                alt: entry.description.value,
-                place: entry.place.value,
-                event: entry.event.value,
-                products: entry.products.value,
-                spots: entry.spots.value,
-                products_raw: products_raw,
-                key: entry.system.handle
+    <div class="ohf-community__stage">
+      {%- comment -%}
+        Pause / play the drift. First in the tab order, shown at the strip's bottom right; the script shows it only
+        while the strip drifts (mouse screens, motion allowed). Visible while the strip is hovered or focused, and
+        always while paused.
+      {%- endcomment -%}
+      <button
+        type="button"
+        class="ohf-strip-toggle"
+        aria-controls="OhfStrip-{{ section.id }}"
+        data-strip-toggle
+        data-label-pause="{{ section.settings.pause_label | escape }}"
+        data-label-play="{{ section.settings.play_label | escape }}"
+        hidden
+      >
+        <span class="ohf-strip-toggle__icon" data-strip-toggle-pause>{% render 'ohf-icon', icon: 'pause', size: 18 %}</span>
+        <span class="ohf-strip-toggle__icon" data-strip-toggle-play hidden>{% render 'ohf-icon', icon: 'play', size: 18 %}</span>
+        <span data-strip-toggle-text>{{ section.settings.pause_label | escape }}</span>
+      </button>
+      <ohf-strip id="OhfStrip-{{ section.id }}" class="ohf-strip" role="region" aria-label="{{ section.settings.heading | escape }}: photos">
+        <div class="ohf-strip__track" data-strip-track>
+          <div class="ohf-strip__set" data-strip-set>
+            {%- for entry in entries -%}
+              {%- liquid
+                if shown >= max_photos
+                  break
+                endif
+                assign show = true
+                if entry.photo.value == blank
+                  assign show = false
+                elsif picked == blank and entry.source.value == 'Photoshoot'
+                  assign show = false
+                endif
               -%}
-            {%- endif -%}
-          {%- endfor -%}
-          {%- for block in block_photos -%}
-            {%- if shown >= max_photos -%}{%- break -%}{%- endif -%}
-            {%- if block.settings.image != blank -%}
-              {%- assign shown = shown | plus: 1 -%}
-              {%- render 'ohf-polaroid',
-                image: block.settings.image,
-                alt: block.settings.alt,
-                place: block.settings.place,
-                event: block.settings.event,
-                products: block.settings.products,
-                pins: block.settings.pins,
-                key: block.id
-              -%}
-            {%- endif -%}
-          {%- endfor -%}
+              {%- if show -%}
+                {%- assign shown = shown | plus: 1 -%}
+                {%- comment -%} The full product list as stored (raw IDs), including products not sold in this market {%- endcomment -%}
+                {%- capture products_raw -%}{{ entry.products }}{%- endcapture -%}
+                {%- render 'ohf-polaroid',
+                  image: entry.photo.value,
+                  alt: entry.description.value,
+                  place: entry.place.value,
+                  event: entry.event.value,
+                  products: entry.products.value,
+                  spots: entry.spots.value,
+                  products_raw: products_raw,
+                  key: entry.system.handle
+                -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- for block in block_photos -%}
+              {%- if shown >= max_photos -%}{%- break -%}{%- endif -%}
+              {%- if block.settings.image != blank -%}
+                {%- assign shown = shown | plus: 1 -%}
+                {%- render 'ohf-polaroid',
+                  image: block.settings.image,
+                  alt: block.settings.alt,
+                  place: block.settings.place,
+                  event: block.settings.event,
+                  products: block.settings.products,
+                  pins: block.settings.pins,
+                  key: block.id
+                -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
         </div>
-      </div>
-    </ohf-strip>
+      </ohf-strip>
+    </div>
   </section>
 {%- elsif request.design_mode -%}
   <div class="ohf-wrap ohf-community__empty">
@@ -158,33 +163,58 @@
     font-size: 1.6rem;
     color: var(--heading);
   }
-  .ohf-community__aside {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--s16);
+  /* The strip and its pause button */
+  .ohf-community__stage {
+    position: relative;
   }
 
-  /* Pause / play the drift */
+  /* Pause / play the drift: a dark pill at the bottom right of the photos. Shows while the strip is hovered or
+     focused, and stays while paused, so Play is always there to find. */
   .ohf-strip-toggle {
+    position: absolute;
+    right: var(--margin);
+    bottom: 64px; /* in the clear space under the photos (the strip keeps 140px below them for product cards) */
+    z-index: 8;
     display: inline-flex;
     align-items: center;
     gap: var(--s8);
     min-height: 40px;
     padding: 0 var(--s16) 0 var(--s12);
-    border: 1px solid color-mix(in srgb, var(--heading) 35%, transparent);
+    border: 0;
     border-radius: var(--r-full);
-    background: transparent;
-    color: var(--heading);
+    background: rgba(9, 32, 46, 0.82);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: var(--ohf-light-grey);
     font-family: var(--font-heading-family);
     font-weight: 600;
     font-size: 1.4rem;
     cursor: pointer;
-    transition: background-color var(--dur-ui) var(--ease), border-color var(--dur-ui) var(--ease);
+    opacity: 0;
+    translate: 0 6px;
+    transition: opacity var(--dur-ui) var(--ease), translate var(--dur-ui) var(--ease),
+      background-color var(--dur-ui) var(--ease);
+  }
+  .ohf-community__stage:hover .ohf-strip-toggle,
+  .ohf-community__stage:focus-within .ohf-strip-toggle,
+  .ohf-strip-toggle.is-paused {
+    opacity: 1;
+    translate: 0 0;
   }
   .ohf-strip-toggle:hover {
-    border-color: var(--heading);
-    background: color-mix(in srgb, var(--heading) 8%, transparent);
+    background: var(--ohf-dark-blue);
+  }
+  :root[data-lights='off'] .ohf-strip-toggle {
+    background: rgba(247, 246, 242, 0.92);
+    color: var(--ohf-dark-blue);
+  }
+  :root[data-lights='off'] .ohf-strip-toggle:hover {
+    background: var(--ohf-light-grey);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ohf-strip-toggle {
+      transition: none;
+    }
   }
   .ohf-strip-toggle[hidden],
   .ohf-strip-toggle__icon[hidden] {
@@ -598,6 +628,7 @@
           if (btn) {
             const text = btn.querySelector('[data-strip-toggle-text]');
             const render = () => {
+              btn.classList.toggle('is-paused', !!this.userPaused);
               btn.querySelector('[data-strip-toggle-pause]').hidden = this.userPaused;
               btn.querySelector('[data-strip-toggle-play]').hidden = !this.userPaused;
               text.textContent = this.userPaused ? btn.dataset.labelPlay : btn.dataset.labelPause;
