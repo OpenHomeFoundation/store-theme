@@ -714,6 +714,13 @@
   text-align: left;
 }
 
+/* Lights off: the page's navy would blend into the dimmed page behind, so the panel gets a lighter surface and an edge */
+:root[data-lights='off'] .ohf-cart {
+  background: var(--card-raised);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
 .ohf-cart.is-open {
   display: flex;
   animation: ohf-drop-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);

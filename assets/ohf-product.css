@@ -119,6 +119,13 @@
   border-color: var(--heading);
 }
 
+/* Lights off: the thumbnails stay white, so a light border vanishes against them. A blue ring just inside the edge
+   marks the selected one instead (inside, so the scrolling thumbnail strip doesn't clip it). */
+:root[data-lights='off'] .ohf-pdp__thumb[aria-current='true'] {
+  outline: 2px solid var(--ohf-light-blue);
+  outline-offset: -2px;
+}
+
 .ohf-pdp__dots {
   display: flex;
   justify-content: center;
@@ -322,10 +329,27 @@
   cursor: not-allowed;
 }
 
+/* Lights off: the light-mode disabled blue would be the brightest chip on the page; sold-out sizes recede instead */
+:root[data-lights='off'] .ohf-pdp__size.is-out {
+  border-color: color-mix(in srgb, var(--ohf-grey) 22%, var(--ohf-dark-blue));
+  color: color-mix(in srgb, var(--ohf-grey) 45%, var(--ohf-dark-blue));
+}
+
+/* Options scrolled to (e.g. "Choose a size first") stop clear of the floating header */
+.ohf-pdp__opt {
+  scroll-margin-top: 120px;
+}
+
 .ohf-pdp__msg {
   margin: var(--s8) 0 0;
   font-size: 1.4rem;
-  color: var(--choice-main);
+  /* The brand pink (choice), a shade deeper so small text passes 4.5:1 on the light grey (4.9:1) */
+  color: #d6004f;
+}
+
+/* Lights off: a lighter pink, 6.2:1 on the navy (the brand pink is 3.4:1) */
+:root[data-lights='off'] .ohf-pdp__msg {
+  color: #ff6b9d;
 }
 
 .ohf-pdp__msg[hidden] {
