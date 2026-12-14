@@ -26,23 +26,13 @@
         "pin": true
       }
     },
-    "ohf_manifesto": {
-      "type": "ohf-manifesto",
-      "settings": {
-        "anchor": "manifesto",
-        "kicker": "Our manifesto",
-        "heading": "Manifesto",
-        "text": "Your home should keep working when the internet doesn’t. We don’t sell your data. We sell T-shirts. Wear them like you mean it.",
-        "key_phrase": "Wear them like you mean it."
-      }
-    },
     "ohf_made": {
       "type": "ohf-made",
       "settings": {
         "anchor": "made",
-        "kicker": "How it’s made",
+        "kicker": "How our merch is made",
         "heading": "Made to last, made with care",
-        "text": "<p>We choose every item ourselves, and we check it before it reaches you. Our apparel is made from certified organic cotton by manufacturers committed to fair labor and renewable energy, so it’s kinder to the people who make it and the planet it comes from. It’s built to last, because sustainability applies to a hoodie too.</p><p>We’re a nonprofit with no investors to answer to, so after covering production and shipping, profits from your purchase directly fund the Open Home Foundation and our work to keep smart homes private, local, and controlled by <em>you</em>.</p>",
+        "text": "<p>We choose every item ourselves, and we check it before it reaches you. Our apparel is made from certified organic cotton by manufacturers committed to fair labor and renewable energy, so it’s kinder to the people who make it and the planet it comes from.</p><p>We’re a nonprofit with no investors to answer to, so after covering production and shipping, profits from your purchase directly fund the Open Home Foundation and our work to keep smart homes private, local, and controlled by <em>you</em>.</p>",
         "button_label": "Shop all",
         "button_link": "shopify://collections/all"
       }
@@ -85,7 +75,7 @@
       ],
       "settings": {
         "anchor": "values",
-        "kicker": "What we stand for",
+        "kicker": "What the Open Home Foundation stands for",
         "heading": "Three things we won’t trade for convenience."
       }
     },
@@ -105,9 +95,8 @@
   },
   "order": [
     "ohf_hero",
-    "ohf_manifesto",
-    "ohf_made",
     "ohf_values",
+    "ohf_made",
     "ohf_join"
   ]
 }

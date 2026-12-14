@@ -14,8 +14,8 @@
       "settings": {
         "kicker": "Community",
         "title_1": "Join the",
-        "title_2": "Open Home crowd",
-        "text": "Forums, meetups, and a growing community of tinkerers.",
+        "title_2": "community",
+        "text": "Forums, meetups, and a growing community of smart home enthusiasts.",
         "button_label": "Join the community",
         "button_link": "https://community.home-assistant.io/",
         "button_new_tab": true,

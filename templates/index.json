@@ -14,8 +14,8 @@
       "settings": {
         "kicker": "Community",
         "title_1": "Join the",
-        "title_2": "Open Home crowd",
-        "text": "Forums, meetups, and a growing community of tinkerers.",
+        "title_2": "community",
+        "text": "Forums, meetups, and a growing community of smart home enthusiasts.",
         "button_label": "Join the community",
         "button_link": "https://community.home-assistant.io/",
         "button_new_tab": true,
@@ -35,8 +35,8 @@
         "text": "Hoodies, tees, stickers, and a calendar that doesn’t need the cloud. Shop the range for swag that says no to data surveillance. Every purchase supports the Open Home Foundation’s fight for privacy, choice, and sustainability for smart homes.",
         "button_1_label": "Shop all",
         "button_1_link": "shopify://collections/all",
-        "button_2_label": "Read the manifesto",
-        "button_2_link": "shopify://pages/why-it-matters",
+        "button_2_label": "",
+        "button_2_link": "",
         "size": "home",
         "pin": true
       }
@@ -90,7 +90,7 @@
           "settings": {
             "name": "ESPHome",
             "mark": "esphome",
-            "line": "For people who flash first and ask later.",
+            "line": "For people who build first and ask questions later.",
             "collection": "esphome"
           }
         },
@@ -120,16 +120,26 @@
         "project_4"
       ],
       "settings": {
-        "kicker": "Shop by project",
+        "kicker": "Browse by project",
         "heading": "Shop any project, support them all"
       }
     },
     "ohf_community": {
       "type": "ohf-community",
       "settings": {
-        "kicker": "Community favorites",
-        "heading": "Spotted in the community",
+        "kicker": "",
+        "heading": "Spotted in the wild",
         "text": "At meetups, hackathons, and halfway across the world: we love seeing your support for our projects."
+      }
+    },
+    "ohf_pledge": {
+      "type": "ohf-manifesto",
+      "settings": {
+        "anchor": "pledge",
+        "kicker": "Our pledge",
+        "heading": "Our pledge",
+        "text": "We don’t sell your data. We sell T-shirts. Every purchase helps us make smart home tech more private, sustainable, and open for everyone.",
+        "key_phrase": "We sell T-shirts."
       }
     }
   },
@@ -139,6 +149,7 @@
     "ohf_projects",
     "ohf_best_sellers",
     "ohf_community",
+    "ohf_pledge",
     "ohf_join"
   ]
 }

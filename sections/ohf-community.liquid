@@ -1,5 +1,5 @@
 {%- comment -%}
-  "Spotted in the community" (redesign 2026): a slowly drifting strip of tilted photo prints of people wearing the merch,
+  "Spotted in the wild" (redesign 2026): a slowly drifting strip of tilted photo prints of people wearing the merch,
   with "where it was taken" captions and pins that open a small product card.
   - Photos: the entries picked in the section's Photos setting, in that order (any source); when none are picked,
     every active Worn photo entry whose Source is Community (Content › Metaobjects, type worn_photo). Then this
@@ -130,7 +130,7 @@
 {%- elsif request.design_mode -%}
   <div class="ohf-wrap ohf-community__empty">
     <p>
-      <strong>Spotted in the community:</strong> no photos yet. Add Worn photo entries with Source = Community in
+      <strong>Spotted in the wild:</strong> no photos yet. Add Worn photo entries with Source = Community in
       Content › Metaobjects, or add Photo blocks to this section. This message only shows in the theme editor.
     </p>
   </div>
@@ -785,14 +785,13 @@
     {
       "type": "text",
       "id": "kicker",
-      "label": "Small heading",
-      "default": "Community favorites"
+      "label": "Small heading"
     },
     {
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "Spotted in the community"
+      "default": "Spotted in the wild"
     },
     {
       "type": "textarea",
