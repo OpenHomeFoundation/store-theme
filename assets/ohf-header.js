@@ -33,6 +33,7 @@ if (!customElements.get('ohf-header')) {
         this.desktop = window.matchMedia('(min-width: 1101px)');
         this.closeTimer = null;
         this.lastPointer = 'mouse';
+        this.trackInput();
 
         this.onKeydown = this.onKeydown.bind(this);
         this.onDocClick = this.onDocClick.bind(this);
@@ -48,6 +49,25 @@ if (!customElements.get('ohf-header')) {
         document.addEventListener('keydown', this.onKeydown);
         document.addEventListener('click', this.onDocClick);
         this.desktop.addEventListener('change', this.onBreakpoint);
+      }
+
+      // How the visitor last interacted: html[data-input] is 'pointer' after a tap or click and 'keyboard' after a
+      // key press. ohf-header.css uses it to hide focus rings in the header after a tap (some phones treat a tap
+      // as keyboard focus), while keyboard users keep them.
+      trackInput() {
+        if (document.documentElement.dataset.inputTracked) return;
+        document.documentElement.dataset.inputTracked = 'true';
+        const set = (mode) => {
+          if (document.documentElement.dataset.input !== mode) document.documentElement.dataset.input = mode;
+        };
+        document.addEventListener('pointerdown', () => set('pointer'), { capture: true, passive: true });
+        document.addEventListener(
+          'keydown',
+          (e) => {
+            if (!e.metaKey && !e.ctrlKey && !e.altKey) set('keyboard');
+          },
+          { capture: true }
+        );
       }
 
       disconnectedCallback() {
