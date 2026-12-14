@@ -59,7 +59,7 @@ if (!customElements.get('ohf-product')) {
             fs.querySelectorAll('[data-value]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
             const label = fs.querySelector('[data-option-value]');
             if (label) label.textContent = btn.dataset.value;
-            this.querySelector('[data-choose-msg]')?.setAttribute('hidden', '');
+            this.hideChooseMsg();
             this.update(colourBefore !== this.colourValue());
           });
         });
@@ -149,12 +149,29 @@ if (!customElements.get('ohf-product')) {
             if (!missing) return;
             e.preventDefault();
             e.stopImmediatePropagation();
+            // The message goes inside the option still to choose (under its chips, not under the last option),
+            // linked to it for screen readers. Focus moves to its first available value, and the option is
+            // scrolled to the middle of the screen so the floating header doesn't cover it.
             const msg = this.querySelector('[data-choose-msg]');
-            if (msg) msg.hidden = false;
-            missing.querySelector('[data-value]:not(.is-out)')?.focus();
+            if (msg) {
+              if (!msg.id) msg.id = `ohf-choose-${Math.random().toString(36).slice(2, 8)}`;
+              missing.append(msg);
+              missing.setAttribute('aria-describedby', msg.id);
+              msg.hidden = false;
+            }
+            missing.querySelector('[data-value]:not(.is-out)')?.focus({ preventScroll: true });
+            const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            missing.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
           },
           true
         );
+      }
+
+      hideChooseMsg() {
+        const msg = this.querySelector('[data-choose-msg]');
+        if (!msg || msg.hidden) return;
+        msg.hidden = true;
+        msg.closest('fieldset')?.removeAttribute('aria-describedby');
       }
 
       bindQuantity() {
