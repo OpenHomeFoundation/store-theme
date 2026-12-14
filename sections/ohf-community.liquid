@@ -12,6 +12,8 @@
     hidden from screen readers). Reduced motion: no drift and no clone; it's a normal scrolling row.
   - Mouse: hovering a print straightens it, shows its caption and the product card for the pin nearest the pointer.
     Touch and keyboard: tap/press a pin to open its card.
+  - Pause button (under the text): shown only while the strip drifts (mouse screens, motion allowed). It stops the
+    drift until pressed again. The drift also pauses while keyboard focus is inside the strip.
   - Touch screens (no fine pointer): no drift and no clone. It's a swipe row that snaps one print at a time, each
     about 85% of the screen wide on phones, with the caption always shown and the pins kept above the caption band.
     (Content that moves on its own needs a pause control; on touch there's no hover to pause it.)
@@ -49,12 +51,28 @@
         {%- endif -%}
         <h2 id="OhfCommunityTitle-{{ section.id }}" class="ohf-title">{{ section.settings.heading | escape }}</h2>
       </div>
-      {%- if section.settings.text != blank -%}
-        <p class="ohf-community__text">{{ section.settings.text | escape }}</p>
-      {%- endif -%}
+      <div class="ohf-community__aside">
+        {%- if section.settings.text != blank -%}
+          <p class="ohf-community__text">{{ section.settings.text | escape }}</p>
+        {%- endif -%}
+        {%- comment -%} Shown by the script only while the strip drifts {%- endcomment -%}
+        <button
+          type="button"
+          class="ohf-strip-toggle"
+          aria-controls="OhfStrip-{{ section.id }}"
+          data-strip-toggle
+          data-label-pause="{{ section.settings.pause_label | escape }}"
+          data-label-play="{{ section.settings.play_label | escape }}"
+          hidden
+        >
+          <span class="ohf-strip-toggle__icon" data-strip-toggle-pause>{% render 'ohf-icon', icon: 'pause', size: 18 %}</span>
+          <span class="ohf-strip-toggle__icon" data-strip-toggle-play hidden>{% render 'ohf-icon', icon: 'play', size: 18 %}</span>
+          <span data-strip-toggle-text>{{ section.settings.pause_label | escape }}</span>
+        </button>
+      </div>
     </div>
 
-    <ohf-strip class="ohf-strip" role="region" aria-label="{{ section.settings.heading | escape }}: photos">
+    <ohf-strip id="OhfStrip-{{ section.id }}" class="ohf-strip" role="region" aria-label="{{ section.settings.heading | escape }}: photos">
       <div class="ohf-strip__track" data-strip-track>
         <div class="ohf-strip__set" data-strip-set>
           {%- for entry in entries -%}
@@ -139,6 +157,41 @@
     margin: 0;
     font-size: 1.6rem;
     color: var(--heading);
+  }
+  .ohf-community__aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s16);
+  }
+
+  /* Pause / play the drift */
+  .ohf-strip-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s8);
+    min-height: 40px;
+    padding: 0 var(--s16) 0 var(--s12);
+    border: 1px solid color-mix(in srgb, var(--heading) 35%, transparent);
+    border-radius: var(--r-full);
+    background: transparent;
+    color: var(--heading);
+    font-family: var(--font-heading-family);
+    font-weight: 600;
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: background-color var(--dur-ui) var(--ease), border-color var(--dur-ui) var(--ease);
+  }
+  .ohf-strip-toggle:hover {
+    border-color: var(--heading);
+    background: color-mix(in srgb, var(--heading) 8%, transparent);
+  }
+  .ohf-strip-toggle[hidden],
+  .ohf-strip-toggle__icon[hidden] {
+    display: none;
+  }
+  .ohf-strip-toggle__icon {
+    display: inline-flex;
   }
   .ohf-community__empty {
     padding-block: 48px;
@@ -476,6 +529,7 @@
           this.bindPins();
           if (this.fine.matches) this.bindPeek();
           if (!this.still) this.bindMotion();
+          if (!this.still && this.looping) this.bindPause();
         }
 
         disconnectedCallback() {
@@ -535,6 +589,28 @@
           document.addEventListener('click', this.onDocClick);
           this.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') this.closePins();
+          });
+        }
+
+        // The pause button (outside the strip, in the section head) and keyboard focus: either stops the drift
+        bindPause() {
+          const btn = this.closest('.ohf-community')?.querySelector('[data-strip-toggle]');
+          if (btn) {
+            const text = btn.querySelector('[data-strip-toggle-text]');
+            const render = () => {
+              btn.querySelector('[data-strip-toggle-pause]').hidden = this.userPaused;
+              btn.querySelector('[data-strip-toggle-play]').hidden = !this.userPaused;
+              text.textContent = this.userPaused ? btn.dataset.labelPlay : btn.dataset.labelPause;
+            };
+            btn.addEventListener('click', () => {
+              this.userPaused = !this.userPaused;
+              render();
+            });
+            btn.hidden = false;
+          }
+          this.addEventListener('focusin', () => (this.focusInside = true));
+          this.addEventListener('focusout', (e) => {
+            if (!this.contains(e.relatedTarget)) this.focusInside = false;
           });
         }
 
@@ -609,7 +685,11 @@
             if (active) {
               vel = userVel;
             } else if (!this.reduce.matches && this.looping) {
-              const paused = this.hovering || this.querySelector('[data-spot][aria-expanded="true"]');
+              const paused =
+                this.hovering ||
+                this.userPaused ||
+                this.focusInside ||
+                this.querySelector('[data-spot][aria-expanded="true"]');
               const target = paused ? 0 : SPEED;
               vel += (target - vel) * (1 - Math.exp(-dt / 380));
               pos += (vel * dt) / 1000;
@@ -688,6 +768,19 @@
       "id": "text",
       "label": "Text",
       "default": "At meetups, hackathons, and halfway across the world: we love seeing your support for our projects."
+    },
+    {
+      "type": "text",
+      "id": "pause_label",
+      "label": "Pause button",
+      "default": "Pause photos",
+      "info": "Shown while the photos drift (on screens with a mouse). Stops the drift until pressed again."
+    },
+    {
+      "type": "text",
+      "id": "play_label",
+      "label": "Play button",
+      "default": "Play photos"
     },
     {
       "type": "metaobject_list",
