@@ -38,6 +38,24 @@
   transition: background-color var(--dur-in) var(--ease), box-shadow var(--dur-in) var(--ease);
 }
 
+/* Once the page has scrolled, the strip above the floating card is filled with the page colour, so content
+   scrolling up doesn't show through the gap above the card (it looked like a rendering glitch). It reaches a
+   little under the card's top edge so its rounded corners still sit on the fill. */
+.ohf-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 32px;
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity var(--dur-ui) var(--ease);
+  pointer-events: none;
+}
+
+.ohf-nav:has(.ohf-nav__card.is-stuck)::before {
+  opacity: 1;
+}
+
 /* Once the page has scrolled (set by ohf-header.js): a soft shadow lifts the card off the page */
 .ohf-nav__card.is-stuck {
   box-shadow: 0 8px 28px rgba(9, 32, 46, 0.1);
@@ -489,6 +507,7 @@
   translate: -50% 0;
   width: min(1400px, calc(100% - 24px));
   max-height: calc(100vh - 110px);
+  max-height: calc(100dvh - 110px); /* the visible area, so the menu's end isn't under the phone's browser bar */
   overflow-y: auto;
   overscroll-behavior: contain;
   pointer-events: auto;
@@ -520,6 +539,19 @@
   border-left: 4px solid transparent;
   cursor: pointer;
   list-style: none;
+}
+
+/* Full-width rows: an inset ring, so the menu's edges don't cut it down to two lines */
+.ohf-mobile__top:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+/* After a tap or click (html[data-input='pointer'], set by ohf-header.js) the header and phone menu show no focus
+   ring: some phones treat a tap as keyboard focus. Any key press switches rings back on. */
+html[data-input='pointer'] .ohf-nav :focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .ohf-mobile__top::-webkit-details-marker {

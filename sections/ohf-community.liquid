@@ -12,6 +12,9 @@
     hidden from screen readers). Reduced motion: no drift and no clone; it's a normal scrolling row.
   - Mouse: hovering a print straightens it, shows its caption and the product card for the pin nearest the pointer.
     Touch and keyboard: tap/press a pin to open its card.
+  - Touch screens (no fine pointer): no drift and no clone. It's a swipe row that snaps one print at a time, each
+    about 85% of the screen wide on phones, with the caption always shown and the pins kept above the caption band.
+    (Content that moves on its own needs a pause control; on touch there's no hover to pause it.)
 {%- endcomment -%}
 {%- paginate shop.metaobjects.worn_photo.values by 250 -%}
 {%- liquid
@@ -177,6 +180,22 @@
     .ohf-strip__set[aria-hidden] {
       display: none;
     }
+  }
+
+  /* Touch screens (set by the script below): a swipe row that snaps one print at a time */
+  .ohf-strip.is-still {
+    scroll-snap-type: x mandatory;
+    cursor: auto;
+  }
+  .ohf-strip.is-still .ohf-strip__set {
+    padding-right: var(--s24);
+  }
+  .ohf-strip.is-still .ohf-print {
+    scroll-snap-align: center;
+  }
+  /* Pins stay above the caption band (about 64px), so a dot never sits on the place and event */
+  .ohf-strip.is-still .ohf-spot {
+    top: min(var(--sy), calc(100% - 72px));
   }
 
   /* A print */
@@ -404,6 +423,10 @@
     .ohf-print {
       --h: 240px !important;
     }
+    .ohf-strip.is-still .ohf-print {
+      width: 85vw;
+      max-width: 85vw;
+    }
     .ohf-small-card {
       width: 240px;
     }
@@ -445,11 +468,14 @@
           if (!this.set) return;
           this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
           this.fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+          // Touch screens: no drift (nothing to pause it with) and no clone; a swipe row that snaps (CSS)
+          this.still = !this.fine.matches;
+          this.classList.toggle('is-still', this.still);
           this.arrange();
-          this.cloneSet();
+          if (!this.still) this.cloneSet();
           this.bindPins();
           if (this.fine.matches) this.bindPeek();
-          this.bindMotion();
+          if (!this.still) this.bindMotion();
         }
 
         disconnectedCallback() {

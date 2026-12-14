@@ -330,6 +330,16 @@
     border-radius: 50%;
     background: currentColor;
   }
+  /* Phones: the links wrap, and a separator belongs to the link after it, so a line could start with a stray dot.
+     No separators there; the gap keeps the links apart. */
+  @media (max-width: 640px) {
+    .ohf-footer__legal {
+      gap: var(--s8) var(--s24);
+    }
+    .ohf-footer__legal li + li::before {
+      content: none;
+    }
+  }
   .ohf-footer__legal a {
     text-decoration: none;
   }

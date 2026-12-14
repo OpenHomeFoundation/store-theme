@@ -220,6 +220,22 @@
     .ohf-hero__lede {
       font-size: 1.6rem;
     }
+    /* On phones the text covers most of the photo, often over light clothes and sky: a stronger shade from the
+       bottom up, and a soft shadow behind the letters */
+    .ohf-hero__bg::after {
+      background: linear-gradient(
+          to top,
+          rgba(9, 32, 46, 0.72),
+          rgba(9, 32, 46, 0.5) 45%,
+          rgba(9, 32, 46, 0.12) 80%,
+          rgba(9, 32, 46, 0)
+        ),
+        radial-gradient(ellipse 80% 55% at 50% 70%, rgba(9, 32, 46, 0.3), rgba(9, 32, 46, 0));
+    }
+    .ohf-hero__title,
+    .ohf-hero__lede {
+      text-shadow: 0 1px 14px rgba(9, 32, 46, 0.45);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .ohf-hero {
