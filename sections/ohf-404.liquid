@@ -247,6 +247,10 @@
     font-size: clamp(9.6rem, 16vw, 22rem);
     line-height: 0.9;
     letter-spacing: -0.04em;
+    /* A deeper brand blue in light mode: the light blue is only 2:1 on the light grey, under the 3:1 large text needs */
+    color: #0a8fc4;
+  }
+  :root[data-lights='off'] .ohf-404__code {
     color: var(--ohf-light-blue);
   }
   .ohf-404__search {
