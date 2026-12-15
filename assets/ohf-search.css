@@ -46,6 +46,7 @@
 }
 
 .ohf-nav .search-modal .field__button {
+  height: 52px; /* the field's full height, so the search and clear icons sit on its middle (Dawn's are 44px) */
   color: var(--heading);
 }
 
@@ -240,6 +241,10 @@
   }
 
   .ohf-nav .search-modal .field__input {
+    height: 48px;
+  }
+
+  .ohf-nav .search-modal .field__button {
     height: 48px;
   }
 }
