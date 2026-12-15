@@ -1,14 +1,14 @@
 {%- comment -%}
   "Part of something bigger" (redesign 2026): a big centred call to join the community. Real OHF stickers
-  pop up under the pointer as it moves, tilt, drift and fade away (two layers: some land behind the text,
-  some in front). On touch screens a tap drops one. With reduced motion they appear and fade without moving.
+  pop up under the pointer as it moves, tilt, drift and fade away. They keep clear of the words: the mouse
+  trail skips the text, a tap on the text puts its sticker just outside it, and every sticker drifts away from it.
+  On touch screens a tap drops one. With reduced motion they appear and fade without moving.
   Sticker artwork: assets/ohf-sticker-01…12.webp, listed in snippets/ohf-sticker-designs.liquid (shared with the
   404 page). They're inside a <template>, so they only download once someone moves over the section.
 {%- endcomment -%}
 <ohf-join class="ohf-join" role="region" aria-labelledby="OhfJoinTitle-{{ section.id }}">
   {%- if section.settings.show_stickers -%}
     <div class="ohf-join__stickers" aria-hidden="true" data-join-back></div>
-    <div class="ohf-join__stickers ohf-join__stickers--front" aria-hidden="true" data-join-front></div>
   {%- endif -%}
 
   <div class="ohf-wrap ohf-join__inner">
@@ -102,9 +102,6 @@
     z-index: 1;
     pointer-events: none;
   }
-  .ohf-join__stickers--front {
-    z-index: 3;
-  }
   .ohf-join__stickers .ohf-jst {
     position: absolute;
     width: calc(var(--w, 140px) * 0.68);
@@ -170,7 +167,6 @@
         connectedCallback() {
           const tpl = this.querySelector('[data-sticker-designs]');
           this.back = this.querySelector('[data-join-back]');
-          this.front = this.querySelector('[data-join-front]');
           if (!tpl || !this.back) return;
           this.designs = [...tpl.content.children];
           this.live = []; // oldest first, across both layers
@@ -186,12 +182,12 @@
             if (Math.hypot(x - this.lastX, y - this.lastY) < 170) return; // room between stickers
             this.lastX = x;
             this.lastY = y;
-            this.drop(x, y);
+            this.drop(x, y, false);
           };
           this.onDown = (e) => {
             if (e.pointerType === 'mouse' || e.target.closest('a')) return;
             const r = this.getBoundingClientRect();
-            this.drop(e.clientX - r.left, e.clientY - r.top);
+            this.drop(e.clientX - r.left, e.clientY - r.top, true);
           };
           this.addEventListener('pointermove', this.onMove);
           this.addEventListener('pointerdown', this.onDown);
@@ -202,19 +198,60 @@
           this.removeEventListener('pointerdown', this.onDown);
         }
 
-        drop(x, y) {
-          const s = this.designs[this.n++ % this.designs.length].cloneNode(true);
+        // The words' area (kicker, heading, text) in the section's coordinates, grown by about half a sticker
+        textBox() {
+          const r = this.getBoundingClientRect();
+          const box = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
+          this.querySelectorAll('.ohf-join__inner > :not(a)').forEach((el) => {
+            const e = el.getBoundingClientRect();
+            box.l = Math.min(box.l, e.left - r.left);
+            box.t = Math.min(box.t, e.top - r.top);
+            box.r = Math.max(box.r, e.right - r.left);
+            box.b = Math.max(box.b, e.bottom - r.top);
+          });
+          const m = 52;
+          return { l: box.l - m, t: box.t - m, r: box.r + m, b: box.b + m, w: r.width, h: r.height };
+        }
+
+        drop(x, y, tapped) {
           const rnd = (a, b) => a + Math.random() * (b - a);
           // A little scatter, so the trail spreads out instead of lining up
-          s.style.left = `${x + rnd(-30, 30)}px`;
-          s.style.top = `${y + rnd(-30, 30)}px`;
-          // Own tilt, a drift (mostly upward, as if flicked) and some extra spin
+          x += rnd(-30, 30);
+          y += rnd(-30, 30);
+          const box = this.textBox();
+          if (x > box.l && x < box.r && y > box.t && y < box.b) {
+            // Over the words: the mouse trail leaves a gap; a tap puts its sticker on the nearest free side
+            if (!tapped) return;
+            const sides = [
+              ['t', y - box.t, box.t > 40],
+              ['b', box.b - y, box.h - box.b > 40],
+              ['l', x - box.l, box.l > 40],
+              ['r', box.r - x, box.w - box.r > 40],
+            ].filter((o) => o[2]);
+            if (!sides.length) return;
+            const side = sides.sort((a, b) => a[1] - b[1])[0][0];
+            if (side === 't') y = box.t;
+            if (side === 'b') y = box.b;
+            if (side === 'l') x = box.l;
+            if (side === 'r') x = box.r;
+          }
+          // Drift away from the words: up when above them, down when below, outwards when beside
+          let dx = rnd(-50, 50);
+          let dy = rnd(-70, -25);
+          if (y >= box.b) dy = rnd(25, 70);
+          else if (y > box.t) {
+            dx = x <= box.l ? rnd(-70, -25) : rnd(25, 70);
+            dy = rnd(-20, 20);
+          }
+          const s = this.designs[this.n++ % this.designs.length].cloneNode(true);
+          s.style.left = `${x}px`;
+          s.style.top = `${y}px`;
+          // Own tilt, the drift and some extra spin
           s.style.setProperty('--r', `${rnd(-12, 12).toFixed(1)}deg`);
           s.style.setProperty('--dr', `${rnd(-14, 14).toFixed(1)}deg`);
-          s.style.setProperty('--dx', `${rnd(-50, 50).toFixed(0)}px`);
-          s.style.setProperty('--dy', `${rnd(-70, -25).toFixed(0)}px`);
-          // About 4 in 10 land in front of the text, the rest behind it
-          (Math.random() < 0.4 ? this.front : this.back).appendChild(s);
+          s.style.setProperty('--dx', `${dx.toFixed(0)}px`);
+          s.style.setProperty('--dy', `${dy.toFixed(0)}px`);
+          this.back.appendChild(s);
           this.live.push(s);
           while (this.live.length > 10) this.live.shift().remove();
           setTimeout(() => s.classList.add('is-out'), 1900);
