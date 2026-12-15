@@ -105,6 +105,9 @@
     <div class="ohf-shop__bar">
       <nav class="ohf-shop__filters" aria-label="{{ section.settings.pills_label | escape }}">
         <ul class="ohf-chips" role="list">
+          {%- if section.settings.first_row_label != blank -%}
+            <li class="ohf-chips__label">{{ section.settings.first_row_label | escape }}</li>
+          {%- endif -%}
           {%- if section.settings.show_all -%}
             <li>
               <a class="ohf-chip" href="{{ all_url }}"{% if is_all %} aria-current="page"{% endif %}>
@@ -139,6 +142,9 @@
             {%- endif -%}
             {%- if pill.settings.break_before -%}
               <li class="ohf-chips__break" aria-hidden="true"></li>
+            {%- endif -%}
+            {%- if pill.settings.row_label != blank -%}
+              <li class="ohf-chips__label">{{ pill.settings.row_label | escape }}</li>
             {%- endif -%}
             <li {{ pill.shopify_attributes }}>
               <a
@@ -280,6 +286,12 @@
     },
     {
       "type": "text",
+      "id": "first_row_label",
+      "default": "Category",
+      "label": "First row label"
+    },
+    {
+      "type": "text",
       "id": "pills_label",
       "default": "Filter products",
       "label": "Pills name for screen readers"
@@ -318,6 +330,12 @@
           "info": "Used when no collection is chosen: links to all products with this tag (e.g. Home Assistant)."
         },
         { "type": "checkbox", "id": "break_before", "default": false, "label": "Start a new row before this pill" },
+        {
+          "type": "text",
+          "id": "row_label",
+          "label": "Row label",
+          "info": "Shown before this pill, e.g. Project for the first pill of a new row."
+        },
         {
           "type": "header",
           "content": "Intro for this pill (optional)"

@@ -63,6 +63,7 @@
       "type": "ohf-product-rail",
       "settings": {
         "collection": "best-sellers",
+        "skip_collection": "winter-warmers",
         "products_to_show": 8,
         "kicker": "The classics",
         "heading": "Wear the mission",

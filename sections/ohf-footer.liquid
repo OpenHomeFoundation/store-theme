@@ -389,6 +389,13 @@
       clip-path: inset(0 0 0 0);
     }
   }
+  /* Mid widths: columns take their headings' width and share out the rest, so "Shop by categories" stays on one line */
+  @media (min-width: 901px) and (max-width: 1100px) {
+    .ohf-footer__cols {
+      grid-template-columns: repeat(5, auto);
+      justify-content: space-between;
+    }
+  }
   @media (max-width: 900px) {
     .ohf-footer {
       padding: 12px;

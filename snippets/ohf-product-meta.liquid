@@ -37,9 +37,11 @@
 -%}
 {%- if category != blank or project != blank -%}
   <p class="{{ class | default: 'ohf-meta' }}">
-    {{- category | escape -}}
+    {%- if category != blank -%}
+      <span class="ohf-meta__cat">{{ category | escape }}</span>
+    {%- endif -%}
     {%- if category != blank and project != blank -%}
-      <span aria-hidden="true"> · </span>
+      <span class="ohf-meta__sep" aria-hidden="true"> · </span>
     {%- endif -%}
     {%- if project != blank -%}
       <span>{{ project | escape }}</span>

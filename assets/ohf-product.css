@@ -186,9 +186,10 @@
   padding: 136px 64px 120px var(--margin);
 }
 
+/* One line: Shop and the category stay whole, the product name (already the heading below) is cut short with … */
 .ohf-pdp__crumbs {
   display: flex;
-  flex-wrap: wrap;
+  white-space: nowrap;
   gap: var(--s8);
   margin-bottom: var(--s32);
   font-family: var(--font-heading-family);
@@ -202,6 +203,9 @@
 }
 
 .ohf-pdp__crumbs [aria-current] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--heading);
 }
 
@@ -256,6 +260,22 @@
   flex-wrap: wrap;
   gap: var(--s8);
   clear: both;
+}
+
+.ohf-pdp__sizes--even {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+
+.ohf-pdp__sizes--even .ohf-pdp__size {
+  min-width: 0;
+  padding: 0;
+}
+
+@media (max-width: 480px) {
+  .ohf-pdp__sizes--even {
+    grid-template-columns: repeat(var(--half), minmax(0, 1fr));
+  }
 }
 
 .ohf-pdp__swatch {

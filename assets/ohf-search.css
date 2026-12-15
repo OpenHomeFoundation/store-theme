@@ -116,6 +116,14 @@
   color: var(--heading);
 }
 
+/* Lights off: a faint light-blue tint, so the grey category line and matched text keep their contrast */
+:root[data-lights='off'] .ohf-nav .predictive-search__list-item:hover > *,
+:root[data-lights='off'] .ohf-nav .predictive-search__list-item[aria-selected='true'] > *,
+:root[data-lights='off'] .ohf-nav .predictive-search__item:hover,
+:root[data-lights='off'] .ohf-nav .predictive-search__item[aria-selected='true'] {
+  background: color-mix(in srgb, var(--ohf-light-blue) 14%, transparent);
+}
+
 .ohf-nav .predictive-search__list-item:hover .predictive-search__item-heading,
 .ohf-nav .predictive-search__list-item[aria-selected='true'] .predictive-search__item-heading {
   text-decoration: none;
@@ -206,7 +214,7 @@
 }
 
 .ohf-nav .predictive-search__item--term {
-  padding: var(--s12) var(--s8);
+  padding: var(--s12) var(--s16); /* the arrow clear of the hover edge; the text in line with the suggestions above */
   font-family: var(--font-heading-family);
   font-weight: 600;
   font-size: 1.5rem;
