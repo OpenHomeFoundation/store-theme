@@ -168,7 +168,7 @@ h5,
 .ohf-cta[aria-disabled='true'] {
   background: var(--cta-disabled);
   border-color: var(--cta-disabled);
-  color: var(--ohf-light-grey);
+  color: var(--ohf-dark-grey); /* 4.5:1 on the pale blue, so "Sold out" stays readable */
   cursor: not-allowed;
 }
 
