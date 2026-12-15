@@ -161,12 +161,12 @@
   .ohf-prow__line {
     font-size: 1.6rem;
     color: var(--body);
+    text-wrap: pretty;
   }
+  /* The arrow is always there (rows are links at every width), and nudges forward on hover */
   .ohf-prow__go {
     display: grid;
     place-items: center;
-    opacity: 0;
-    translate: -12px 0;
     transition: opacity var(--dur-ui) var(--ease), translate var(--dur-ui) var(--ease);
   }
   .ohf-prow__name:hover,
@@ -179,8 +179,7 @@
   }
   .ohf-prow:has(.ohf-prow__name:hover) .ohf-prow__go,
   .ohf-prow:focus-visible .ohf-prow__go {
-    opacity: 1;
-    translate: 0 0;
+    translate: var(--nudge) 0;
   }
 
   /* Logo marks sit at the name's cap height */
@@ -269,12 +268,6 @@
     .ohf-prow__go {
       grid-column: 2;
       grid-row: 1;
-    }
-  }
-  @media (max-width: 900px) {
-    .ohf-prow__go {
-      opacity: 1;
-      translate: 0 0;
     }
   }
   @media (max-width: 640px) {

@@ -98,6 +98,7 @@
             "collection": "open-home-foundation",
             "tag": "Open Home Foundation",
             "break_before": true,
+            "row_label": "Project",
             "intro_heading": "Wear the foundation",
             "intro_text": "Merch from the non-profit behind Home Assistant, ESPHome, Music Assistant, and more. Every purchase supports privacy, choice, and sustainability for smart homes."
           }
@@ -158,6 +159,7 @@
         "show_all": true,
         "all_label": "All",
         "pills_label": "Filter products",
+        "first_row_label": "Category",
         "per_page": 9,
         "empty_text": "Nothing here yet. Have a look at everything else."
       }

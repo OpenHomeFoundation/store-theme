@@ -327,7 +327,26 @@
                   <button type="button" class="ohf-pdp__link" data-guide-open>{{ section.settings.guide_label | escape }}</button>
                 {%- endif -%}
               </div>
-              <div class="ohf-pdp__sizes">
+              {%- liquid
+                # Short sizes (XS to 4XL) share one even row, or two even rows on phones, so none is left alone on a row
+                assign even_sizes = false
+                if option.values.size > 3
+                  assign even_sizes = true
+                  for value in option.values
+                    if value.name.size > 4
+                      assign even_sizes = false
+                      break
+                    endif
+                  endfor
+                endif
+                assign sizes_half = option.values.size | plus: 1 | divided_by: 2
+              -%}
+              <div
+                class="ohf-pdp__sizes{% if even_sizes %} ohf-pdp__sizes--even{% endif %}"
+                {% if even_sizes %}
+                  style="--n: {{ option.values.size }}; --half: {{ sizes_half }};"
+                {% endif %}
+              >
                 {%- for value in option.values -%}
                   {%- liquid
                     assign pressed = false
