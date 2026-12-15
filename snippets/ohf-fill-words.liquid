@@ -2,7 +2,12 @@
   Words for the OHF manifesto fill (sections/ohf-manifesto.liquid): each word stays on one line and each letter
   is its own span, so the letters can light up one by one as the page scrolls.
   Usage: {% render 'ohf-fill-words', text: 'Some words' %}
+  A space at the start or end of the text is kept, so pieces of one sentence join up properly; with no space, the
+  piece sticks to the one before or after it (a highlighted word and the comma after it, for example).
 {%- endcomment -%}
+{%- assign fill_first = text | slice: 0 -%}
+{%- assign fill_last = text | slice: -1 -%}
+{%- if fill_first == ' ' and text != ' ' -%}{{ ' ' }}{%- endif -%}
 {%- assign fill_words = text | strip | split: ' ' -%}
 {%- for word in fill_words -%}
   <span class="ohf-fill__word">
@@ -13,3 +18,4 @@
   </span>
   {%- unless forloop.last -%}{{ ' ' }}{%- endunless -%}
 {%- endfor -%}
+{%- if fill_last == ' ' -%}{{ ' ' }}{%- endif -%}

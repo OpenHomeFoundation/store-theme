@@ -1,19 +1,25 @@
 {%- comment -%}
   OHF manifesto (redesign 2026, homepage "Our pledge"): a big statement on dark blue whose letters light up as you
-  scroll; the key phrase gets a light-blue underline once it has filled in.
+  scroll; each key phrase (one per line in the Key phrases setting) turns light blue and gets an underline once it has
+  filled in.
   The full text is also in the page as plain text for screen readers and search engines; the lit-up copy is decorative.
   With reduced motion turned on, the text is shown fully lit.
 {%- endcomment -%}
 {%- liquid
   assign text = section.settings.text | strip
-  assign key = section.settings.key_phrase | strip
-  assign has_key = false
-  if key != blank and text contains key
-    assign has_key = true
-    assign parts = text | split: key
-    assign before = parts[0] | strip
-    assign after = parts[1] | strip
-  endif
+
+  # Key phrases, one per line, put in the order they appear in the text. Each entry is its position plus 100000
+  # (always six digits, so a plain sort orders them), a "|", then the phrase.
+  assign key_lines = section.settings.key_phrase | newline_to_br | split: '<br />'
+  assign key_entries = ''
+  for key_line in key_lines
+    assign key = key_line | strip
+    if key != blank and text contains key
+      assign key_pos = text | split: key | first | size | plus: 100000
+      assign key_entries = key_entries | append: key_pos | append: '|' | append: key | append: '§§'
+    endif
+  endfor
+  assign keys = key_entries | split: '§§' | sort
 -%}
 
 {%- comment -%} Anchor for links like /pages/why-it-matters#manifesto (Anchor setting); falls back to a unique id {%- endcomment -%}
@@ -31,19 +37,17 @@
     <h2 class="visually-hidden">{{ section.settings.heading | escape }}</h2>
     <p class="visually-hidden">{{ text | escape }}</p>
     <p class="ohf-fill" aria-hidden="true" data-fill-text>
-      {%- if has_key -%}
-        {%- if before != blank -%}
+      {%- assign rest = text -%}
+      {%- for key_entry in keys -%}
+        {%- assign key = key_entry | slice: 7, 100000 -%}
+        {%- if rest contains key -%}
+          {%- assign before = rest | split: key | first | default: '' -%}
           {%- render 'ohf-fill-words', text: before -%}
-          {{- ' ' -}}
+          <span class="ohf-fill__key">{%- render 'ohf-fill-words', text: key -%}</span>
+          {%- assign rest = rest | remove_first: before | remove_first: key -%}
         {%- endif -%}
-        <span class="ohf-fill__key">{%- render 'ohf-fill-words', text: key -%}</span>
-        {%- if after != blank -%}
-          {{- ' ' -}}
-          {%- render 'ohf-fill-words', text: after -%}
-        {%- endif -%}
-      {%- else -%}
-        {%- render 'ohf-fill-words', text: text -%}
-      {%- endif -%}
+      {%- endfor -%}
+      {%- render 'ohf-fill-words', text: rest -%}
     </p>
   </div>
 </ohf-manifesto>
@@ -191,11 +195,11 @@
       "info": "Lights up letter by letter as the page scrolls. Keep it short: a few sentences."
     },
     {
-      "type": "text",
+      "type": "textarea",
       "id": "key_phrase",
-      "label": "Key phrase",
+      "label": "Key phrases",
       "default": "Wear them like you mean it.",
-      "info": "Part of the manifesto, copied exactly. It turns light blue and gets underlined once it has filled in."
+      "info": "Parts of the manifesto to highlight, one per line, each copied exactly. They turn light blue and get underlined once they have filled in. Leave empty for no highlight."
     }
   ],
   "presets": [
