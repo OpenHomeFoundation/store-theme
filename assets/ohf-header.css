@@ -84,8 +84,8 @@
 
 .ohf-logo__svg {
   display: block;
+  width: 246px; /* whole pixels both ways; a height-led size gave a part-pixel width that cut the last N */
   height: 24px;
-  width: auto;
 }
 
 .ohf-logo--dark {
@@ -1089,6 +1089,7 @@ html[data-input='pointer'] .ohf-nav :focus-visible {
   }
 
   .ohf-logo__svg {
+    width: 184px;
     height: 18px;
   }
 
@@ -1130,7 +1131,8 @@ html[data-input='pointer'] .ohf-nav :focus-visible {
   }
 
   .ohf-logo__svg {
-    height: 15px;
+    width: 164px; /* 16px, an even height, so it sits on whole pixels in the 60px bar */
+    height: 16px;
   }
 
   .ohf-nav__actions {
