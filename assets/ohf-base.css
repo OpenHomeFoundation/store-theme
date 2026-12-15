@@ -172,6 +172,20 @@ h5,
   cursor: not-allowed;
 }
 
+/* Adding to cart: the theme marks the button aria-disabled while the request runs. Keep its normal look, with a
+   dark spinner, instead of the pale disabled style (where the spinner all but vanished with the lights off). */
+.ohf-cta--fill.loading,
+.ohf-cta--fill.loading[aria-disabled='true'] {
+  background: var(--ohf-light-blue);
+  border-color: var(--ohf-light-blue);
+  color: var(--ohf-dark-blue);
+  cursor: progress;
+}
+
+.ohf-cta.loading .loading__spinner .path {
+  stroke: currentColor;
+}
+
 .ohf-cta--icon {
   width: 48px;
   height: 48px;
