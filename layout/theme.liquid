@@ -16,8 +16,25 @@
       <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     {%- endunless -%}
 
+    {%- liquid
+      # Search pages: count only real matches, like the results heading (sections/ohf-search-results.liquid), not
+      # the related products Shopify adds. With no real match, Shopify's own count stays, as on the page.
+      assign ohf_title = page_title
+      if request.page_type == 'search' and search.performed and search.terms != blank
+        capture ohf_exact
+          for item in search.results limit: 50
+            render 'ohf-search-match', item: item, terms: search.terms
+          endfor
+        endcapture
+        assign ohf_exact_ids = ohf_exact | strip | split: ','
+        if ohf_exact_ids.size > 0
+          assign ohf_title = 'templates.search.results_with_count_and_term' | t: terms: search.terms, count: ohf_exact_ids.size
+          assign ohf_title = 'Search: ' | append: ohf_title
+        endif
+      endif
+    -%}
     <title>
-      {{ page_title }}
+      {{ ohf_title }}
       {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
       {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
       {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
