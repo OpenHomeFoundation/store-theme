@@ -36,6 +36,8 @@
   --line: color-mix(in srgb, var(--ohf-grey) 55%, var(--ohf-light-grey));
   --card: var(--ohf-light-grey);
   --card-raised: color-mix(in srgb, var(--ohf-dark-blue) 4%, var(--bg));
+  /* A surface that stands off the page: sections like Where your money goes, and dialogs (the same colours the header card takes over a section of its own colour) */
+  --surface: #fff;
 
   /* Call-to-action states */
   --cta-hover: #b9e6fc;
@@ -92,6 +94,7 @@
   --line: color-mix(in srgb, var(--ohf-grey) 40%, var(--ohf-dark-blue));
   --card: var(--ohf-dark-blue);
   --card-raised: color-mix(in srgb, var(--ohf-light-grey) 6%, var(--ohf-dark-blue));
+  --surface: color-mix(in srgb, var(--ohf-light-grey) 10%, var(--ohf-dark-blue));
   color-scheme: dark;
 }
 
