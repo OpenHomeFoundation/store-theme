@@ -481,6 +481,9 @@
 
 .ohf-pdp__desc p {
   margin: 0;
+  /* Descriptions pasted from a document carry an inline white-space: pre-wrap, which kept the space after a
+     label ("Core build:") as an indent at the start of the text */
+  white-space: normal !important;
 }
 
 .ohf-pdp__desc p:has(> strong:first-child, > span:first-child > strong:first-child, > b:first-child) {
@@ -592,12 +595,21 @@
   padding: var(--s32);
   border: 0;
   border-radius: var(--r-xs);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--body);
 }
 
+/* A darker backdrop so the dialog stands clear of the page behind it */
 .ohf-pdp__guide::backdrop {
-  background: rgba(9, 32, 46, 0.55);
+  background: rgba(9, 32, 46, 0.75);
+}
+
+:root[data-lights='off'] .ohf-pdp__guide {
+  box-shadow: 0 0 0 1px var(--line), 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-lights='off'] .ohf-pdp__guide::backdrop {
+  background: rgba(0, 0, 0, 0.7);
 }
 
 .ohf-pdp__guide-head {
