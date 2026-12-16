@@ -10,14 +10,32 @@
 {%- endcomment -%}
 {%- liquid
   assign c = section.settings.collection
+  assign kicker = section.settings.kicker
   assign heading = section.settings.heading | default: c.title
+  # Fallback: a collection's products_count is per market, so when the main collection has nothing for this
+  # visitor's market (e.g. an EU-only drop seen from the US), the rail shows the fallback collection instead.
+  assign fallback = section.settings.fallback_collection
+  if fallback != blank
+    if c == blank or c.products_count == 0
+      assign c = fallback
+      assign kicker = section.settings.fallback_kicker
+      assign heading = section.settings.fallback_heading | default: fallback.title
+    endif
+  endif
   assign layout = section.settings.layout
   if layout == 'art' and section.settings.art == blank
     assign layout = 'full'
   endif
   assign limit = section.settings.products_to_show
   # Products already shown by another rail on the page (e.g. Winter warmers) can be left out of this one
-  assign skip_handle = section.settings.skip_collection.handle
+  # When that collection has nothing for this market, the rail above shows its fallback, so leave that out instead
+  assign skip = section.settings.skip_collection
+  if skip == blank or skip.products_count == 0
+    if section.settings.skip_fallback != blank
+      assign skip = section.settings.skip_fallback
+    endif
+  endif
+  assign skip_handle = skip.handle
   assign count_text = section.settings.view_all_sub | replace: '[count]', c.products_count
   assign bg = section.settings.background
   assign texture = section.settings.texture
@@ -35,8 +53,8 @@
   >
     {%- capture head -%}
       <div class="ohf-rail-section__head">
-        {%- if section.settings.kicker != blank -%}
-          <p class="ohf-kicker">{{ section.settings.kicker | escape }}</p>
+        {%- if kicker != blank -%}
+          <p class="ohf-kicker">{{ kicker | escape }}</p>
         {%- endif -%}
         <h2 id="OhfRailTitle-{{ section.id }}" class="ohf-title">{{ heading | escape }}</h2>
       </div>
@@ -371,6 +389,23 @@
       "label": "Collection"
     },
     {
+      "type": "collection",
+      "id": "fallback_collection",
+      "label": "Fallback collection",
+      "info": "Shown instead when the collection has no products for the visitor's market (e.g. an EU-only drop seen from the US)."
+    },
+    {
+      "type": "text",
+      "id": "fallback_kicker",
+      "label": "Fallback small heading"
+    },
+    {
+      "type": "text",
+      "id": "fallback_heading",
+      "label": "Fallback heading",
+      "info": "Leave empty to use the fallback collection's title."
+    },
+    {
       "type": "range",
       "id": "products_to_show",
       "min": 2,
@@ -477,6 +512,12 @@
       "id": "skip_collection",
       "label": "Leave out products from this collection",
       "info": "For a product another rail on the page already shows. Fills the rail with the next products."
+    },
+    {
+      "type": "collection",
+      "id": "skip_fallback",
+      "label": "If that one is empty for the market, leave out this one",
+      "info": "When the collection above has no products for the visitor's market, leave out this one instead. Match the other rail's fallback collection."
     },
     {
       "type": "checkbox",

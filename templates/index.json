@@ -44,10 +44,13 @@
     "ohf_new_collection": {
       "type": "ohf-product-rail",
       "settings": {
-        "collection": "winter-warmers",
+        "collection": "new-collection",
+        "fallback_collection": "winter-warmers",
+        "fallback_kicker": "Winter warmers",
+        "fallback_heading": "Keep it cozy, keep it local",
         "products_to_show": 8,
-        "kicker": "Winter warmers",
-        "heading": "Keep it cozy, keep it local",
+        "kicker": "New collection",
+        "heading": "Fly your foundation flag",
         "layout": "full",
         "background": "#E5DAC8",
         "texture": "shopify://shop_images/texture-paper-specks.webp",
@@ -63,7 +66,8 @@
       "type": "ohf-product-rail",
       "settings": {
         "collection": "best-sellers",
-        "skip_collection": "winter-warmers",
+        "skip_collection": "new-collection",
+        "skip_fallback": "winter-warmers",
         "products_to_show": 8,
         "kicker": "The classics",
         "heading": "Wear the mission",
