@@ -82,8 +82,13 @@
   grid-auto-columns: max-content;
   justify-content: safe center;
   gap: var(--s12);
-  max-width: 100%;
+  /* No wider than the main photo (its width is set by assets/ohf-product.js), so the strip scrolls and its dots
+     appear as soon as the thumbnails would stick out past the photo */
+  width: 100%;
+  max-width: var(--ohf-frame-w, 100%);
+  margin-inline: auto;
   overflow-x: auto;
+  scroll-snap-type: x proximity;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
@@ -93,6 +98,7 @@
 }
 
 .ohf-pdp__thumb {
+  scroll-snap-align: start;
   width: 64px;
   height: 64px;
   padding: 0;
