@@ -32,8 +32,8 @@
             "collection": "new-collection",
             "tag": "",
             "break_before": false,
-            "intro_heading": "Fresh drops, same principles",
-            "intro_text": "Our newest designs, made with the community. Wear what you believe in, and help fund the open source projects that keep your home yours."
+            "intro_heading": "Fly your foundation flag",
+            "intro_text": "Fiercely private, local by default, and open by design. Wear our principles loud and proud."
           }
         },
         "pill_2": {
@@ -153,9 +153,9 @@
       ],
       "settings": {
         "all_kicker": "Shop all",
-        "heading": "Fly your foundation flag",
+        "heading": "Wear what you believe in",
         "image": "shopify://shop_images/shop-intro-default-ohf00048.jpg",
-        "text": "Fiercely private, local by default, and open by design. Wear our principles loud and proud.",
+        "text": "Tees, hoodies, hats and more from the Open Home Foundation. Every purchase helps fund Home Assistant, ESPHome, Music Assistant, and the open source projects that keep your home yours.",
         "show_all": true,
         "all_label": "All",
         "pills_label": "Filter products",
