@@ -14,10 +14,13 @@
   assign heading = section.settings.heading | default: c.title
   # Fallback: a collection's products_count is per market, so when the main collection has nothing for this
   # visitor's market (e.g. an EU-only drop seen from the US), the rail shows the fallback collection instead.
+  # "Fewer than" lets a market with only a product or two of the drop (e.g. one sold in both markets) keep the
+  # fallback too.
   assign fallback = section.settings.fallback_collection
+  assign fallback_below = section.settings.fallback_below | default: 1
   assign is_fallback = false
   if fallback != blank
-    if c == blank or c.products_count == 0
+    if c == blank or c.products_count < fallback_below
       assign is_fallback = true
       assign c = fallback
       assign kicker = section.settings.fallback_kicker
@@ -35,7 +38,8 @@
   # Products already shown by another rail on the page (e.g. Winter warmers) can be left out of this one
   # When that collection has nothing for this market, the rail above shows its fallback, so leave that out instead
   assign skip = section.settings.skip_collection
-  if skip == blank or skip.products_count == 0
+  assign skip_below = section.settings.skip_fallback_below | default: 1
+  if skip == blank or skip.products_count < skip_below
     if section.settings.skip_fallback != blank
       assign skip = section.settings.skip_fallback
     endif
@@ -400,6 +404,16 @@
       "info": "Shown instead when the collection has no products for the visitor's market (e.g. an EU-only drop seen from the US). Always full width, without the artwork."
     },
     {
+      "type": "range",
+      "id": "fallback_below",
+      "label": "Use the fallback below this many products",
+      "info": "1 means only when the collection is empty for the market. Raise it when a market only has one or two of the drop's products.",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 1
+    },
+    {
       "type": "text",
       "id": "fallback_kicker",
       "label": "Fallback small heading"
@@ -523,6 +537,16 @@
       "id": "skip_fallback",
       "label": "If that one is empty for the market, leave out this one",
       "info": "When the collection above has no products for the visitor's market, leave out this one instead. Match the other rail's fallback collection."
+    },
+    {
+      "type": "range",
+      "id": "skip_fallback_below",
+      "label": "Leave out the fallback below this many products",
+      "info": "Match the other rail's \"Use the fallback below\" setting.",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 1
     },
     {
       "type": "checkbox",
