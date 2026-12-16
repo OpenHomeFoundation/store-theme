@@ -9,19 +9,6 @@
  */
 {
   "sections": {
-    "ohf_join": {
-      "type": "ohf-join",
-      "settings": {
-        "kicker": "Community",
-        "title_1": "Be part of",
-        "title_2": "something bigger",
-        "text": "Grab some merch and show your support alongside a growing community of smart home enthusiasts.",
-        "button_label": "",
-        "button_link": "https://community.home-assistant.io/",
-        "button_new_tab": true,
-        "show_stickers": true
-      }
-    },
     "ohf_hero": {
       "type": "ohf-hero",
       "settings": {
@@ -51,35 +38,22 @@
         "products_to_show": 8,
         "kicker": "New collection",
         "heading": "Fly your foundation flag",
-        "layout": "art",
+        "layout": "full",
         "art": "shopify://shop_images/new-collection-collage-art.jpg",
         "art_side": "left",
         "art_fade": true,
         "art_alt": "Collage of the new collection: hoodies, tees and the calendar under the headline Local resistance grows, with the words New collection out now",
-        "background": "#E5DAC8",
+        "background": "#e5dac8",
         "texture": "shopify://shop_images/texture-paper-specks.webp",
         "texture_mode": "tile",
         "tile_size": 500,
+        "hide_sold_out": true,
+        "skip_collection": "",
+        "skip_fallback": "",
         "show_view_all": true,
         "view_all_text": "View all",
         "view_all_sub": "[count] products",
-        "view_all_color": "#E5846A"
-      }
-    },
-    "ohf_best_sellers": {
-      "type": "ohf-product-rail",
-      "settings": {
-        "collection": "best-sellers",
-        "skip_collection": "new-collection",
-        "skip_fallback": "winter-warmers",
-        "products_to_show": 8,
-        "kicker": "The classics",
-        "heading": "Wear the mission",
-        "layout": "full",
-        "show_view_all": true,
-        "view_all_text": "View all",
-        "view_all_sub": "[count] products",
-        "view_all_color": "#18BCF2"
+        "view_all_color": "#e5846a"
       }
     },
     "ohf_projects": {
@@ -91,7 +65,8 @@
             "name": "Home Assistant",
             "mark": "ha",
             "line": "For people whose lights answer to them.",
-            "collection": "home-assistant"
+            "collection": "home-assistant",
+            "random_community": true
           }
         },
         "project_2": {
@@ -100,7 +75,8 @@
             "name": "ESPHome",
             "mark": "esphome",
             "line": "For people who build first and ask questions later.",
-            "collection": "esphome"
+            "collection": "esphome",
+            "random_community": true
           }
         },
         "project_3": {
@@ -109,7 +85,8 @@
             "name": "Music Assistant",
             "mark": "ma",
             "line": "For people with too many speakers and no regrets.",
-            "collection": "music-assistant"
+            "collection": "music-assistant",
+            "random_community": true
           }
         },
         "project_4": {
@@ -118,7 +95,8 @@
             "name": "Open Home Foundation",
             "mark": "ohf",
             "line": "For people who fight for the Open Home.",
-            "collection": "open-home-foundation"
+            "collection": "open-home-foundation",
+            "random_community": true
           }
         }
       },
@@ -133,12 +111,42 @@
         "heading": "Shop any project, support them all"
       }
     },
+    "ohf_best_sellers": {
+      "type": "ohf-product-rail",
+      "settings": {
+        "collection": "best-sellers",
+        "fallback_collection": "",
+        "fallback_kicker": "",
+        "fallback_heading": "",
+        "products_to_show": 8,
+        "kicker": "The classics",
+        "heading": "Wear the mission",
+        "layout": "full",
+        "art_side": "left",
+        "art_fade": false,
+        "art_alt": "",
+        "background": "",
+        "texture_mode": "cover",
+        "tile_size": 400,
+        "hide_sold_out": true,
+        "skip_collection": "new-collection",
+        "skip_fallback": "winter-warmers",
+        "show_view_all": true,
+        "view_all_text": "View all",
+        "view_all_sub": "[count] products",
+        "view_all_color": "#18bcf2"
+      }
+    },
     "ohf_community": {
       "type": "ohf-community",
       "settings": {
         "kicker": "",
         "heading": "Spotted in the wild",
-        "text": "At meetups, hackathons, and halfway across the world: we love seeing your support for our projects."
+        "text": "At meetups, hackathons, and halfway across the world: we love seeing your support for our projects.",
+        "pause_label": "Pause photos",
+        "play_label": "Play photos",
+        "photos": [],
+        "max_photos": 20
       }
     },
     "ohf_pledge": {
@@ -149,6 +157,19 @@
         "heading": "Our pledge",
         "text": "We don’t sell your data. We sell T-shirts. Every purchase helps us make smart home tech more private, sustainable, and open for everyone.",
         "key_phrase": "private\nsustainable\nopen for everyone"
+      }
+    },
+    "ohf_join": {
+      "type": "ohf-join",
+      "settings": {
+        "kicker": "Community",
+        "title_1": "Be part of",
+        "title_2": "something bigger",
+        "text": "Grab some merch and show your support alongside a growing community of smart home enthusiasts.",
+        "button_label": "",
+        "button_link": "https://community.home-assistant.io/",
+        "button_new_tab": true,
+        "show_stickers": true
       }
     }
   },
