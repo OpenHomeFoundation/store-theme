@@ -226,7 +226,9 @@ h5,
   display: inline-flex;
   align-items: center;
   gap: var(--s8);
-  height: 24px;
+  /* 25px, not 24: the capitals are about 9px tall, so an odd height leaves the same space above and below them
+     (24px left the text a pixel high on standard screens) */
+  height: 25px;
   padding: 0 12px;
   border-radius: var(--r-xs);
   font-family: var(--font-heading-family);
