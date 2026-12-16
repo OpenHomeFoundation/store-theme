@@ -248,8 +248,16 @@ if (!customElements.get('ohf-product')) {
         const row = this.querySelector('[data-gallery-thumbs]');
         const dots = this.querySelector('[data-thumb-dots]');
         if (!row || !dots) return;
+        // Keep the strip as wide as the main photo, which is a square sized by the gallery's height on desktop
+        const frame = this.querySelector('.ohf-pdp__frame');
+        const gallery = this.querySelector('[data-gallery]');
+        if (frame && gallery) {
+          new ResizeObserver(() => {
+            gallery.style.setProperty('--ohf-frame-w', `${frame.getBoundingClientRect().width}px`);
+          }).observe(frame);
+        }
         const build = () => {
-          const pages = Math.ceil(row.scrollWidth / Math.max(1, row.clientWidth) - 0.05);
+          const pages = row.scrollWidth > row.clientWidth + 1 ? Math.ceil(row.scrollWidth / Math.max(1, row.clientWidth)) : 1;
           if (pages < 2) {
             dots.hidden = true;
             return;
