@@ -140,9 +140,10 @@
             <span>{{ 'localization.country_label' | t }}</span>
             <strong>
               {{- localization.country.name | escape }}
-              ({{ localization.country.currency.iso_code }}
-              {{ localization.country.currency.symbol -}}
-              )
+              <span class="ohf-footer__currency">
+                {{- '(' | append: localization.country.currency.iso_code }}
+                {{ localization.country.currency.symbol | append: ')' -}}
+              </span>
             </strong>
             {% render 'ohf-icon', icon: 'chevron-down', size: 18 %}
           </summary>
@@ -365,6 +366,16 @@
     color: var(--heading);
     font-weight: 600;
     font-family: var(--font-heading-family);
+  }
+  /* A long country name wraps before the currency, never inside it */
+  .ohf-footer__currency {
+    white-space: nowrap;
+  }
+  /* Phones: a size smaller, so "United Kingdom (GBP £)" stays on one line beside its label at 360px */
+  @media (max-width: 640px) {
+    .ohf-footer__region-toggle strong {
+      font-size: 1.3rem;
+    }
   }
   .ohf-footer__region[open] .ohf-icon--chevron-down {
     rotate: 180deg;

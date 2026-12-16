@@ -13,7 +13,10 @@
 .ohf-pdp__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: 'buy gallery';
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'crumbs gallery'
+    'buy gallery';
   align-items: start;
 }
 
@@ -21,6 +24,7 @@
 .ohf-pdp__gallery {
   grid-area: gallery;
   position: sticky;
+  align-self: start;
   top: 0;
   height: min(100svh, 1100px);
   display: grid;
@@ -183,15 +187,22 @@
   width: 100%;
   max-width: 760px;
   min-width: 0;
-  padding: 136px 64px 120px var(--margin);
+  padding: var(--s32) 64px 120px var(--margin);
 }
 
-/* One line: Shop and the category stay whole, the product name (already the heading below) is cut short with … */
+/* One line: Shop and the category stay whole, the product name (already the heading below) is cut short with …
+   Its own grid row: the top of the text half on wide screens (lined up with the buy box under it), above the
+   photos on phones. */
 .ohf-pdp__crumbs {
+  grid-area: crumbs;
+  justify-self: end;
   display: flex;
   white-space: nowrap;
   gap: var(--s8);
-  margin-bottom: var(--s32);
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
+  padding: 136px 64px 0 var(--margin);
   font-family: var(--font-heading-family);
   font-size: 1.4rem;
   color: var(--body);
@@ -829,7 +840,13 @@
 
   .ohf-pdp__grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'gallery' 'buy';
+    grid-template-rows: none;
+    grid-template-areas: 'crumbs' 'gallery' 'buy';
+  }
+
+  .ohf-pdp__crumbs {
+    max-width: none;
+    padding: var(--s8) var(--margin) 0;
   }
 
   .ohf-pdp__gallery {

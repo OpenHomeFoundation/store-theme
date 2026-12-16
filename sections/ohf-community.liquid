@@ -433,7 +433,9 @@
     display: flex;
     animation: ohf-small-card-in var(--dur-ui) var(--ease);
   }
-  .ohf-print.is-peek .ohf-spot.is-active {
+  /* The pin with an open card sits above its print's other pins, so their dots don't show through the card */
+  .ohf-print.is-peek .ohf-spot.is-active,
+  .ohf-spot:has(.ohf-spot__dot[aria-expanded='true']) {
     z-index: 4;
   }
   @keyframes ohf-small-card-in {

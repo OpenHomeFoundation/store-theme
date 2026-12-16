@@ -38,21 +38,23 @@
   transition: background-color var(--dur-in) var(--ease), box-shadow var(--dur-in) var(--ease);
 }
 
-/* Once the page has scrolled, the strip above the floating card is filled with the page colour, so content
-   scrolling up doesn't show through the gap above the card (it looked like a rendering glitch). It reaches a
-   little under the card's top edge so its rounded corners still sit on the fill. */
+/* Once the page has scrolled, the strip above the floating card is filled with the colour of the section behind
+   it (ohf-header.js sets .is-filled and --ohf-strip-bg), so content scrolling up doesn't show through the gap above
+   the card (it looked like a rendering glitch) and no band of another colour shows either. Over a full-width photo
+   (the home page hero) it stays clear. It reaches a little under the card's top edge so its rounded corners still
+   sit on the fill. */
 .ohf-nav::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
   height: 32px;
-  background: var(--bg);
+  background: var(--ohf-strip-bg, var(--bg));
   opacity: 0;
-  transition: opacity var(--dur-ui) var(--ease);
+  transition: opacity var(--dur-ui) var(--ease), background-color var(--dur-ui) var(--ease);
   pointer-events: none;
 }
 
-.ohf-nav:has(.ohf-nav__card.is-stuck)::before {
+.ohf-nav.is-filled::before {
   opacity: 1;
 }
 
@@ -654,6 +656,23 @@ html[data-input='pointer'] .ohf-nav :focus-visible {
   font-weight: 600;
   font-size: 1.4rem;
   text-align: right;
+}
+
+/* Region: the country sits under its label (lined up with the label text, past the globe) rather than beside it,
+   where "United Kingdom (GBP £)" wrapped onto two ragged lines at 360px. A long name wraps before the currency. */
+.ohf-mobile__region-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.ohf-mobile__region-row strong {
+  padding-left: 30px; /* globe (20px) + label gap (10px) */
+  text-align: left;
+}
+
+.ohf-mobile__currency {
+  white-space: nowrap;
 }
 
 .ohf-mobile__region-list {

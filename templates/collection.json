@@ -160,7 +160,7 @@
         "all_label": "All",
         "pills_label": "Filter products",
         "first_row_label": "Category",
-        "per_page": 9,
+        "per_page": 12,
         "empty_text": "Nothing here yet. Have a look at everything else."
       }
     }
