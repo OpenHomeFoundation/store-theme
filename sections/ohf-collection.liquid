@@ -11,6 +11,13 @@
   Styles and the sort script are shared with search results: assets/ohf-shop.css and assets/ohf-shop.js.
 {%- endcomment -%}
 {%- liquid
+  # The New collection counts as empty for a market with fewer products than Theme settings › OHF product cards
+  # allows (e.g. only the calendar, which is sold in both markets, while the rest of the drop is EU only)
+  assign ohf_new_min = settings.ohf_new_min | default: 1
+  assign ohf_hide_new = 'none'
+  if settings.ohf_new_collection != blank and settings.ohf_new_collection.products_count < ohf_new_min
+    assign ohf_hide_new = settings.ohf_new_collection.handle
+  endif
   assign pills = section.blocks | where: 'type', 'pill'
   assign all_url = routes.all_products_collection_url
   assign current_tag = current_tags | first
@@ -121,7 +128,7 @@
               # market (no ESPHome merch in the US, say) is left out, and comes back by itself once products arrive.
               # The tag is only a fallback for a collection that isn't set or isn't on the Online Store.
               if pill.settings.collection != blank
-                if pill.settings.collection.products_count > 0
+                if pill.settings.collection.products_count > 0 and pill.settings.collection.handle != ohf_hide_new
                   assign pill_url = pill.settings.collection.url
                 else
                   assign pill_url = blank

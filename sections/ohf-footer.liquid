@@ -9,6 +9,13 @@
   - No account link (decision g03).
 {%- endcomment -%}
 {%- liquid
+  # The New collection counts as empty for a market with fewer products than Theme settings › OHF product cards
+  # allows (e.g. only the calendar, which is sold in both markets, while the rest of the drop is EU only)
+  assign ohf_new_min = settings.ohf_new_min | default: 1
+  assign ohf_hide_new = 'none'
+  if settings.ohf_new_collection != blank and settings.ohf_new_collection.products_count < ohf_new_min
+    assign ohf_hide_new = settings.ohf_new_collection.handle
+  endif
   assign menu = section.settings.menu
   if menu == blank or menu.links.size == 0
     assign menu = linklists['footer']
@@ -75,7 +82,7 @@
               <ul role="list">
                 {%- for child in link.links -%}
                   {%- comment -%} Skip links to empty collections (e.g. New collection between drops), as the header does {%- endcomment -%}
-                  {%- if child.type == 'collection_link' and child.object.products_count == 0 -%}{%- continue -%}{%- endif -%}
+                  {%- if child.type == 'collection_link' and child.object.products_count == 0 or child.object.handle == ohf_hide_new -%}{%- continue -%}{%- endif -%}
                   {%- assign item_title = child.title | downcase -%}
                   <li>
                     <a href="{{ child.url }}">

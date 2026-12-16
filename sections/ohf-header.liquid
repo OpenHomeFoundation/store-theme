@@ -24,6 +24,13 @@
 {%- endunless -%}
 
 {%- liquid
+  # The New collection counts as empty for a market with fewer products than Theme settings › OHF product cards
+  # allows (e.g. only the calendar, which is sold in both markets, while the rest of the drop is EU only)
+  assign ohf_new_min = settings.ohf_new_min | default: 1
+  assign ohf_hide_new = 'none'
+  if settings.ohf_new_collection != blank and settings.ohf_new_collection.products_count < ohf_new_min
+    assign ohf_hide_new = settings.ohf_new_collection.handle
+  endif
   assign menu = section.settings.menu
   if menu == blank or menu.links.size == 0
     assign menu = linklists['main-menu']
@@ -194,7 +201,7 @@
                 {%- if child.links != blank -%}
                   <ul role="list">
                     {%- for grandchild in child.links -%}
-                      {%- if grandchild.type == 'collection_link' and grandchild.object.products_count == 0 -%}{%- continue -%}{%- endif -%}
+                      {%- if grandchild.type == 'collection_link' and grandchild.object.products_count == 0 or grandchild.object.handle == ohf_hide_new -%}{%- continue -%}{%- endif -%}
                       <li>
                         <a href="{{ grandchild.url }}" data-ohf-photo-key="{{ grandchild.title | handleize }}">
                           {{- grandchild.title | escape -}}
@@ -216,7 +223,7 @@
           {%- else -%}
             <ul role="list">
               {%- for child in link.links -%}
-                {%- if child.type == 'collection_link' and child.object.products_count == 0 -%}{%- continue -%}{%- endif -%}
+                {%- if child.type == 'collection_link' and child.object.products_count == 0 or child.object.handle == ohf_hide_new -%}{%- continue -%}{%- endif -%}
                 <li>
                   <a href="{{ child.url }}" data-ohf-photo-key="{{ child.title | handleize }}">
                     {{- child.title | escape -}}
@@ -259,7 +266,7 @@
                 <p class="ohf-mobile__head">{{ child.title | escape }}</p>
                 <ul role="list">
                   {%- for grandchild in child.links -%}
-                    {%- if grandchild.type == 'collection_link' and grandchild.object.products_count == 0 -%}{%- continue -%}{%- endif -%}
+                    {%- if grandchild.type == 'collection_link' and grandchild.object.products_count == 0 or grandchild.object.handle == ohf_hide_new -%}{%- continue -%}{%- endif -%}
                     <li>
                       <a href="{{ grandchild.url }}">
                         {{- grandchild.title | escape -}}
