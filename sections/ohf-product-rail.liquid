@@ -15,16 +15,21 @@
   # Fallback: a collection's products_count is per market, so when the main collection has nothing for this
   # visitor's market (e.g. an EU-only drop seen from the US), the rail shows the fallback collection instead.
   assign fallback = section.settings.fallback_collection
+  assign is_fallback = false
   if fallback != blank
     if c == blank or c.products_count == 0
+      assign is_fallback = true
       assign c = fallback
       assign kicker = section.settings.fallback_kicker
       assign heading = section.settings.fallback_heading | default: fallback.title
     endif
   endif
   assign layout = section.settings.layout
-  if layout == 'art' and section.settings.art == blank
-    assign layout = 'full'
+  # The artwork belongs to the main collection, so the fallback always shows full width
+  if layout == 'art'
+    if section.settings.art == blank or is_fallback
+      assign layout = 'full'
+    endif
   endif
   assign limit = section.settings.products_to_show
   # Products already shown by another rail on the page (e.g. Winter warmers) can be left out of this one
@@ -392,7 +397,7 @@
       "type": "collection",
       "id": "fallback_collection",
       "label": "Fallback collection",
-      "info": "Shown instead when the collection has no products for the visitor's market (e.g. an EU-only drop seen from the US)."
+      "info": "Shown instead when the collection has no products for the visitor's market (e.g. an EU-only drop seen from the US). Always full width, without the artwork."
     },
     {
       "type": "text",
