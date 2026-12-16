@@ -47,7 +47,9 @@
     assign limited = true
   endif
   assign is_new = false
-  if settings.ohf_new_collection != blank
+  # No NEW label where the New collection counts as empty for the market (see Theme settings › OHF product cards)
+  assign new_min = settings.ohf_new_min | default: 1
+  if settings.ohf_new_collection != blank and settings.ohf_new_collection.products_count >= new_min
     assign collection_handles = p.collections | map: 'handle'
     if collection_handles contains settings.ohf_new_collection.handle
       assign is_new = true

@@ -184,6 +184,16 @@
         "info": "Products in this collection get the NEW label."
       },
       {
+        "type": "range",
+        "id": "ohf_new_min",
+        "label": "Hide it below this many products",
+        "info": "Per market. Below this, the New collection is left out of the menus, footer and Shop pills, and cards don't get the NEW label. 1 means only when it's empty.",
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "default": 1
+      },
+      {
         "type": "text",
         "id": "ohf_card_new_label",
         "label": "NEW label text",
