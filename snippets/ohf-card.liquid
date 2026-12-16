@@ -90,9 +90,18 @@
                 alt: p.featured_media.alt
             }}
             {%- if back -%}
+              {%- liquid
+                # The card is 4:5 and crops to fill. A photo wider than that (e.g. a landscape worn photo) is drawn
+                # wider than the card, so the browser, choosing by the card's width, would fetch it too small and
+                # it would look soft. Ask Shopify for a 4:5 centre crop instead, so every width in the srcset is sharp.
+                if back.aspect_ratio > 0.8
+                  assign back_url = back | image_url: width: 1066, height: 1333, crop: 'center'
+                else
+                  assign back_url = back | image_url: width: 1066
+                endif
+              -%}
               {{
-                back
-                | image_url: width: 1066
+                back_url
                 | image_tag:
                   widths: '360, 533, 720, 940, 1066',
                   sizes: sizes,
