@@ -17,6 +17,9 @@
  * Contrast: once the page has scrolled, the header checks what's behind its card. Where that's the same colour as
  * the card (beige on beige, or navy on navy with the lights off), the card fades to a contrasting surface
  * (.is-blend, styles in ohf-header.css). Photos and other colours leave it as it is.
+ * Strip above the card: once scrolled, it takes the colour of the section behind it (.is-filled, --ohf-strip-bg), so
+ * content doesn't show through the gap but no band of another colour appears. Over a full-width photo (the home
+ * page hero) it stays clear, so the photo still runs up to the top edge.
  */
 if (!customElements.get('ohf-header')) {
   customElements.define(
@@ -356,31 +359,39 @@ if (!customElements.get('ohf-header')) {
         this.checkContrast();
       }
 
+      // rgb()/rgba(), or color(srgb …) with 0–1 channels, which is how browsers report a color-mix() background
       parseColour(value) {
-        const m = value && value.match(/rgba?\(([^)]+)\)/);
+        const m = value && value.match(/(rgba?|color)\(([^)]+)\)/);
         if (!m) return null;
-        const [r, g, b, a = 1] = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+        const parts = m[2].split(/[\s,\/]+/).filter(Boolean);
+        if (m[1] === 'color') {
+          if (parts.shift() !== 'srgb') return null;
+          const [r, g, b, a = 1] = parts.map(Number);
+          return { r: r * 255, g: g * 255, b: b * 255, a };
+        }
+        const [r, g, b, a = 1] = parts.map(Number);
         return { r, g, b, a };
       }
 
-      // The colour of the band behind one point of the card: the first thing under it (outside the header) that's
-      // at least 60% of the screen wide and has a solid background colour. Narrower things (product cards, buttons)
-      // are skipped, so scrolling over a grid doesn't flicker. A wide photo or background image counts as "not a
-      // flat colour".
-      colourBehind(x, y) {
+      // The colour of the band behind one point of the card: the first thing under it (outside the header), from
+      // the top layer down, that's at least 60% of the screen wide and has a solid background colour. Narrower
+      // things (product cards, buttons) are skipped, so scrolling over a grid doesn't flicker. A wide photo or
+      // background image counts as "not a flat colour". The layers are taken in the order the browser paints them
+      // (elementsFromPoint lists ancestors too), not by walking up from the top one: the hero's photo is a sibling
+      // of its shade, and walking up from the shade reached the hero's navy box and missed the photo.
+      // minShare: how much of the screen width counts as a band (the strip above the card asks for full-width ones).
+      colourBehind(x, y, minShare = 0.6) {
         const stack = document.elementsFromPoint(x, y);
-        const minWidth = window.innerWidth * 0.6;
-        for (const hit of stack) {
-          if (this.contains(hit) || hit.closest('[data-ohf-scrim]')) continue;
-          for (let el = hit; el && el !== document.documentElement; el = el.parentElement) {
-            if (this.contains(el)) break;
-            if (el.getBoundingClientRect().width < minWidth) continue;
-            if (el.tagName === 'IMG' || el.tagName === 'VIDEO' || el.tagName === 'CANVAS') return 'photo';
-            const cs = getComputedStyle(el);
-            if (cs.backgroundImage && cs.backgroundImage !== 'none') return 'photo';
-            const c = this.parseColour(cs.backgroundColor);
-            if (c && c.a > 0.5) return c;
-          }
+        const minWidth = window.innerWidth * minShare;
+        for (const el of stack) {
+          if (el === document.documentElement) break;
+          if (this.contains(el) || el.closest('[data-ohf-scrim]')) continue;
+          if (el.getBoundingClientRect().width < minWidth) continue;
+          if (el.tagName === 'IMG' || el.tagName === 'VIDEO' || el.tagName === 'CANVAS') return 'photo';
+          const cs = getComputedStyle(el);
+          if (cs.backgroundImage && cs.backgroundImage !== 'none') return 'photo';
+          const c = this.parseColour(cs.backgroundColor);
+          if (c && c.a > 0.5) return c;
         }
         return this.parseColour(getComputedStyle(document.body).backgroundColor);
       }
@@ -408,6 +419,13 @@ if (!customElements.get('ohf-header')) {
           }
         }
         this.card.classList.toggle('is-blend', blend);
+
+        // Only full-width layers count here: an inset card (the footer) or a photo print passing under the strip
+        // would otherwise paint a band across the page edges
+        const strip = stuck ? this.colourBehind(window.innerWidth / 2, 4, 0.95) : 'photo';
+        const fill = strip && strip !== 'photo';
+        if (fill) this.style.setProperty('--ohf-strip-bg', `rgb(${strip.r}, ${strip.g}, ${strip.b})`);
+        this.classList.toggle('is-filled', fill);
       }
 
       closeAll() {
