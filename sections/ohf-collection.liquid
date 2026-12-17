@@ -8,6 +8,8 @@
     that collection exists, to all products with its tag (/collections/all/<tag>). The current one is highlighted.
   - Sort: Shopify's own sort options. Grid: the OHF product card, three across (two on phones), with page numbers.
   Shopify still does the filtering, sorting and paging, so tag URLs, sort_by and page all work as usual.
+  Products tagged hide-from-shop-all are left out of All products (and its tag views, /collections/all/<tag>) and
+  only show in the collections they're in, e.g. a novelty item for the New collection only.
   Styles and the sort script are shared with search results: assets/ohf-shop.css and assets/ohf-shop.js.
 {%- endcomment -%}
 {%- liquid
@@ -193,6 +195,7 @@
         <h2 class="visually-hidden">{{ 'templates.search.products' | t }}</h2>
         <ul class="ohf-shop__grid" role="list">
           {%- for product in collection.products -%}
+            {%- if collection.handle == 'all' and product.tags contains 'hide-from-shop-all' -%}{%- continue -%}{%- endif -%}
             <li class="ohf-shop__tile">
               {%- render 'card-product',
                 card_product: product,
