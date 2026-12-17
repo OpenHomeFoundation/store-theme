@@ -55,11 +55,66 @@ and plain assets. It's most likely when two PRs are merged a minute or so apart 
 - US prices are converted automatically from the base price unless the US price list has a fixed price for that
   product.
 
+### Stock locations
+
+| Location | Role |
+|---|---|
+| OGO PLN | EU warehouse (a fulfilment-app location, so it may not appear in every location list) |
+| Warehance - Nitro Logistics | US warehouse |
+| CZ-PLN | Not used for stock (0 everywhere); only the General shipping profile ships from it |
+
+### Shipping profiles
+
+Settings › Shipping and delivery. A product can only be bought where its shipping profile has a rate for the
+buyer's country, whatever its catalog says.
+
+| Profile | Ships to | Use for |
+|---|---|---|
+| **Europe** | EU countries, UK, Switzerland, Liechtenstein, Norway | Products sold from the EU warehouse |
+| **US** | US, Canada, Australia, New Zealand (ships from the US warehouse) | Products sold from the US warehouse |
+| **General** (Shopify's default) | Every zone, but its only rate is a deliberately unusable blocker | Nothing: a product left here can't be bought anywhere |
+
+Rates and carriers change; check the admin for current ones.
+
 ### Products created by the warehouse systems
 
-New products arriving from the warehouse (WMS) integration have landed in the **General** shipping profile (whose
-only rate is a deliberately unusable blocker) and in **no market catalog**. Check both for every new product: move
-it to the right shipping profile and add it to the right catalog(s).
+New products arriving from the warehouse (WMS) integration have landed in the **General** shipping profile and in
+**no market catalog**, so they're invisible and unbuyable until someone fixes both (see below).
+
+## How to: put a product on sale in a market
+
+Admin labels move as Shopify updates its admin; the steps stay the same.
+
+1. **Product status: Active.** Draft products don't show anywhere, previews included.
+2. **Sales channel: Online Store.** Product page › Publishing.
+3. **Market catalog:** add it to the market's catalog: the product page's Publishing / Markets card (Manage), or
+   Settings › Markets › the market › its catalog's products. EU market covers the NO market too (shared catalog).
+4. **Shipping profile:** move it out of General into **Europe** or **US** (Settings › Shipping and delivery › the
+   profile › Add products).
+5. **Stock** at that market's warehouse location, with "Continue selling when out of stock" off (as on every product
+   here).
+6. **Price:** check it in the market's currency. Fixed prices go in the market's price list; otherwise it's converted.
+7. **Collections:** add it to the right collections (and the New collection if it's part of the current drop).
+8. If it has a twin in the other market (`…-eu` / `…-us`), add a **Product pair** entry (see below).
+9. Check it as a visitor in that market (switch region in the header) before announcing it.
+
+### Show a product in a market where it isn't sold (as Sold out)
+
+Do steps 1–3 for that market as well, and keep its stock at 0 in that market's warehouse. Leave the shipping
+profile as it is. The page then works at the same address in both markets, showing Sold out where there's no
+stock. Home page rails show sold-out products when a market has nothing else in stock to show.
+
+### Take a product out of a market
+
+Remove it from that market's catalog. Its page then 404s there (unless it has a Product pair entry, which sends
+visitors to the twin), and it disappears from that market's collections, search and rails.
+
+### Doing it with Claude
+
+An agent can do all of the above through the Admin API with `shopify store execute` (see Admin API below), e.g.
+`publishablePublish` with the market catalog's publication id (find it with `catalogs { nodes { title
+publication { id } } }`), and `metaobjectCreate` for a Product pair entry. It needs its own sign-in with the right
+permissions, and the store owner's go-ahead before anything that changes the live store.
 
 ## EU/US product pairs
 
