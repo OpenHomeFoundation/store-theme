@@ -45,6 +45,28 @@
     endif
   endif
   assign skip_handle = skip.handle
+  # Sold-out products are skipped only while the rail has something in stock to show. A market where the whole
+  # collection is sold out (e.g. an EU-only drop seen from the US, in the US catalog with no US stock) shows them
+  # all as sold out rather than an empty rail.
+  assign hide_sold_out = section.settings.hide_sold_out
+  if hide_sold_out
+    assign any_available = false
+    for product in c.products
+      if product.available
+        if skip_handle != blank
+          assign product_collections = product.collections | map: 'handle'
+          if product_collections contains skip_handle
+            continue
+          endif
+        endif
+        assign any_available = true
+        break
+      endif
+    endfor
+    if any_available == false
+      assign hide_sold_out = false
+    endif
+  endif
   assign count_text = section.settings.view_all_sub | replace: '[count]', c.products_count
   assign bg = section.settings.background
   assign texture = section.settings.texture
@@ -75,7 +97,7 @@
           {%- assign shown = 0 -%}
           {%- for product in c.products -%}
             {%- if shown >= limit -%}{%- break -%}{%- endif -%}
-            {%- if section.settings.hide_sold_out and product.available == false -%}{%- continue -%}{%- endif -%}
+            {%- if hide_sold_out and product.available == false -%}{%- continue -%}{%- endif -%}
             {%- if skip_handle != blank -%}
               {%- assign product_collections = product.collections | map: 'handle' -%}
               {%- if product_collections contains skip_handle -%}{%- continue -%}{%- endif -%}
@@ -524,7 +546,7 @@
       "id": "hide_sold_out",
       "default": true,
       "label": "Skip sold-out products",
-      "info": "Fills the rail with the next products that are in stock."
+      "info": "Fills the rail with the next products that are in stock. If none are in stock in a market, the sold-out ones show instead."
     },
     {
       "type": "collection",
