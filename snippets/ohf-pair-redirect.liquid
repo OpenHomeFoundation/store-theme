@@ -6,6 +6,10 @@
   On a 404 Shopify gives Liquid the path /404, not the address asked for, so the matching runs in the browser
   (location.pathname) against the pair list printed here. Rendered first thing in <head>, before styles or content,
   so nothing of the 404 page is drawn. Works for collection addresses too (/collections/x/products/…).
+  Loop guard: if neither product of a pair exists in the visitor's market (archived, out of the catalog, a typo in the
+  list, or a URL redirect pointing back), the visitor would bounce between two 404s. Each hop is noted in
+  sessionStorage; a 404 reached within a few seconds of a hop, at either end of it, stops and shows the 404 page.
+  Any page that isn't a 404 clears the note, so following the same link again works. No sessionStorage, no redirect.
   A URL redirect in admin, where one exists, fires before this (server side). The region switcher uses the same
   list: snippets/ohf-region-list.liquid.
 {%- endcomment -%}
@@ -29,6 +33,16 @@
         for (var i = 0; i < pairs.length; i++) {
           var to = here === pairs[i][0] ? pairs[i][1] : here === pairs[i][1] ? pairs[i][0] : null;
           if (to) {
+            try {
+              var hop = JSON.parse(sessionStorage.getItem('ohf-pair-hop') || 'null');
+              if (hop && Date.now() - hop.t < 5000 && (hop.to === here || hop.from === here)) {
+                sessionStorage.removeItem('ohf-pair-hop');
+                return;
+              }
+              sessionStorage.setItem('ohf-pair-hop', JSON.stringify({ from: here, to: to, t: Date.now() }));
+            } catch (e) {
+              return;
+            }
             location.replace({{ routes.root_url | append: '/products/' | replace: '//', '/' | json }} + to + location.search + location.hash);
             return;
           }
@@ -36,4 +50,10 @@
       })();
     </script>
   {%- endif -%}
+{%- else -%}
+  <script>
+    try {
+      sessionStorage.removeItem('ohf-pair-hop');
+    } catch (e) {}
+  </script>
 {%- endif -%}
