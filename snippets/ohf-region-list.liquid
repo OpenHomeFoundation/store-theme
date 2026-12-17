@@ -25,9 +25,14 @@
   if request.page_type == 'product'
     assign here = request.path | split: '/products/' | last | split: '/' | first
     for pair in shop.metaobjects.product_pair.values
-      if pair.eu_handle.value == here or pair.us_handle.value == here
-        assign pair_eu = pair.eu_handle.value | strip
-        assign pair_us = pair.us_handle.value | strip
+      assign eu = pair.eu_handle.value | strip
+      assign us = pair.us_handle.value | strip
+      if eu == blank or us == blank
+        continue
+      endif
+      if eu == here or us == here
+        assign pair_eu = eu
+        assign pair_us = us
         break
       endif
     endfor
