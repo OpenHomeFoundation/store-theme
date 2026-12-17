@@ -4,12 +4,39 @@
   filter box appears (handled in assets/ohf-header.js).
   Used by the header's globe popover and (later) the footer.
 
+  Product pairs: older products are separate EU and US products with different addresses (…-eu / …-us). Shopify
+  returns a visitor who switches market to the same address, and to the home page when that product isn't in the new
+  market. On a product page listed in an admin "Product pair" entry (metaobject product_pair: eu_handle, us_handle),
+  each country instead returns to the pair's product for that country's side. The side comes from the market: the US
+  market (also Australia, Canada, New Zealand) uses the US catalog, every other market the EU catalog. Countries in
+  the visitor's own market keep the same address. Needs JavaScript (sets return_to on submit); without it the switch
+  works as before.
+
   Accepts:
   - id: {String} unique id prefix (required)
   - label: {String} optional heading text, defaults to the "Country/region" translation
 {%- endcomment -%}
 {%- liquid
   assign heading = label | default: 'localization.country_label' | t
+  assign us_market = 'united-states'
+  # Product pair for this page, if any
+  assign pair_eu = blank
+  assign pair_us = blank
+  if request.page_type == 'product'
+    assign here = request.path | split: '/products/' | last | split: '/' | first
+    for pair in shop.metaobjects.product_pair.values
+      assign eu = pair.eu_handle.value | strip
+      assign us = pair.us_handle.value | strip
+      if eu == blank or us == blank
+        continue
+      endif
+      if eu == here or us == here
+        assign pair_eu = eu
+        assign pair_us = us
+        break
+      endif
+    endfor
+  endif
   assign many = false
   if localization.available_countries.size > 8
     assign many = true
@@ -38,6 +65,14 @@
           if country.iso_code == localization.country.iso_code
             assign current = true
           endif
+          assign return_to = blank
+          if pair_eu != blank and pair_us != blank and country.market.handle != localization.market.handle
+            if country.market.handle == us_market
+              assign return_to = routes.root_url | append: 'products/' | append: pair_us | replace: '//', '/'
+            else
+              assign return_to = routes.root_url | append: 'products/' | append: pair_eu | replace: '//', '/'
+            endif
+          endif
         -%}
         <li data-name="{{ country.name | downcase | escape }}">
           <button
@@ -45,6 +80,9 @@
             name="country_code"
             value="{{ country.iso_code }}"
             class="ohf-region__opt"
+            {% if return_to != blank %}
+              data-return-to="{{ return_to | escape }}"
+            {% endif %}
             {% if current %}
               aria-current="true"
             {% endif %}
@@ -64,3 +102,16 @@
     </ul>
   {%- endform -%}
 </div>
+{%- if pair_eu != blank and pair_us != blank -%}
+  <script>
+    // Product pair: send the switch to the matching product for the chosen country (see the comment at the top)
+    if (!window.ohfRegionPairs) {
+      window.ohfRegionPairs = true;
+      document.addEventListener('submit', (e) => {
+        const target = e.submitter && e.submitter.dataset.returnTo;
+        const field = e.target.matches('.ohf-region__form') && e.target.querySelector('input[name="return_to"]');
+        if (target && field) field.value = target;
+      });
+    }
+  </script>
+{%- endif -%}
