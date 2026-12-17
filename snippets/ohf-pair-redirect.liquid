@@ -1,0 +1,39 @@
+{%- comment -%}
+  Product pairs on the 404 page: older products are separate EU and US products with different addresses
+  (…-eu / …-us), each only in its own market's catalog, so a link to one gives a 404 in the other market. When a
+  product address 404s and it's listed in an admin "Product pair" entry (metaobject product_pair: eu_handle,
+  us_handle), the visitor is sent straight on to the other product of the pair, keeping any ?query and #hash.
+  On a 404 Shopify gives Liquid the path /404, not the address asked for, so the matching runs in the browser
+  (location.pathname) against the pair list printed here. Rendered first thing in <head>, before styles or content,
+  so nothing of the 404 page is drawn. Works for collection addresses too (/collections/x/products/…).
+  A URL redirect in admin, where one exists, fires before this (server side). The region switcher uses the same
+  list: snippets/ohf-region-list.liquid.
+{%- endcomment -%}
+{%- if request.page_type == '404' -%}
+  {%- capture pairs -%}
+    {%- for pair in shop.metaobjects.product_pair.values -%}
+      {%- assign eu = pair.eu_handle.value | strip -%}
+      {%- assign us = pair.us_handle.value | strip -%}
+      {%- if eu != blank and us != blank -%}
+        [{{ eu | json }},{{ us | json }}],
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if pairs != blank -%}
+    <script>
+      (function () {
+        var m = location.pathname.match(/\/products\/([^\/?#]+)/);
+        if (!m) return;
+        var here = decodeURIComponent(m[1]).toLowerCase();
+        var pairs = [{{ pairs }}];
+        for (var i = 0; i < pairs.length; i++) {
+          var to = here === pairs[i][0] ? pairs[i][1] : here === pairs[i][1] ? pairs[i][0] : null;
+          if (to) {
+            location.replace({{ routes.root_url | append: '/products/' | replace: '//', '/' | json }} + to + location.search + location.hash);
+            return;
+          }
+        }
+      })();
+    </script>
+  {%- endif -%}
+{%- endif -%}
